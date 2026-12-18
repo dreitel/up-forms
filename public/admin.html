@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin approvals · UP Forms · United Porte</title>
+<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css"><link rel="stylesheet" href="css/paper.css">
+<style>.detail-panel .paper { zoom: .82; margin-top: 30px; }</style>
+</head>
+<body>
+<main>
+  <div class="page-head"><div><h1 data-i18n="admin_title"></h1><div class="muted" data-i18n="admin_sub"></div></div></div>
+  <div class="split">
+    <div class="card">
+      <div class="tabs" id="tabs"></div>
+      <div class="table-wrap"><table class="list">
+        <thead><tr><th data-i18n="col_ref"></th><th data-i18n="col_customer"></th><th class="num" data-i18n="col_paid"></th><th class="num" data-i18n="col_refund"></th><th data-i18n="col_status"></th></tr></thead>
+        <tbody id="rows"></tbody></table></div>
+      <div id="empty" class="empty hidden" data-i18n="no_requests"></div>
+    </div>
+    <div class="card detail-panel" id="detail"><div class="empty" data-i18n="select_request"></div></div>
+  </div>
+</main>
+<script type="module">
+  import { boot, api, t, esc, money, onLang, statusBadge, toast, modal, SignaturePad, showFieldErrors, refreshCounts, errorText } from './js/core.js';
+  import { paperHTML, attachmentsHTML, historyHTML, listRowsHTML } from './js/refund-view.js';
+  const user = await boot({ active: 'admin', roles: 'admin' });
+  const TABS = [['pending_approval', 'tab_pending'], ['needs_info', 'tab_needs_info'], ['approved', 'tab_approved'], ['processed', 'tab_processed'], ['rejected', 'tab_rejected'], ['', 'tab_all']];
+  let tab = 'pending_approval', all = [], selected = null, pad = null;
+
+  async function load() {
+    all = (await api('/api/submissions?type=refund')).submissions;
+    renderList();
+    if (selected) openDetail(selected.id, true);
+  }
+  function renderList() {
+    document.getElementById('tabs').innerHTML = TABS.map(([s, l]) => {
+      const n = s ? all.filter(x => x.status === s).length : all.length;
+      return `<button type="button" data-tab="${s}" class="${s === tab ? 'active' : ''}">${esc(t(l))}<span class="count">${n}</span></button>`;
+    }).join('');
+    const list = tab ? all.filter(x => x.status === tab) : all;
+    document.getElementById('rows').innerHTML = listRowsHTML(list, ['ref', 'customer', 'paid', 'refund', 'status']);
+    document.getElementById('empty').classList.toggle('hidden', list.length > 0);
+    document.querySelectorAll('#rows tr').forEach(tr => tr.classList.toggle('selected', selected && tr.dataset.id == selected.id));
+  }
+  document.getElementById('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; renderList(); } };
+  document.getElementById('rows').onclick = e => { const tr = e.target.closest('tr[data-id]'); if (tr) openDetail(tr.dataset.id); };
+
+  async function openDetail(id, keepForm) {
+    const prev = keepForm && selected && selected.status === 'pending_approval' ? readDecision() : null;
+    selected = (await api(`/api/submissions/${id}`)).submission;
+    renderDetail(prev);
+    renderList();
+  }
+  function readDecision() {
+    const q = s => document.querySelector(s);
+    return q('#apAmt') ? { amt: q('#apAmt').value, name: q('#apName').value, note: q('#apNote').value, sig: pad && !pad.empty ? pad.toDataURL() : null } : null;
+  }
+
+  function renderDetail(prev) {
+    const s = selected, d = s.data;
+    const pct = d.amount_paid ? Math.round(d.refund_amount / d.amount_paid * 1000) / 10 : 0;
+    const pending = s.status === 'pending_approval';
+    document.getElementById('detail').innerHTML = `
+      <div class="row"><h2 style="margin:0">${esc(s.ref)}</h2>${statusBadge(s.status)}<span class="spacer"></span>
+        <a class="btn btn-sm" href="forms/refund/view?id=${s.id}" target="_blank" rel="noopener">${esc(t('d_open_form'))} ↗</a></div>
+      <div class="kpi" style="margin:14px 0">
+        <div><span class="muted small">${esc(t('f_amount_paid'))}</span><b>${money(d.amount_paid)}</b></div>
+        <div><span class="muted small">${esc(t('f_refund_amount'))}</span><b style="color:var(--up-orange-700)">${money(d.refund_amount)}</b>
+          <span class="small muted">${esc(t('refund_type_' + d.refund_type))} · ${esc(t('requested_vs_paid', { pct }))}</span></div>
+        <div><span class="muted small">${esc(t('col_by'))}</span><b style="font-size:16px">${esc(s.created_by.name)}</b></div>
+      </div>
+      ${pending ? `<div class="card" style="border-color:var(--up-orange);background:var(--up-cream)" id="decision">
+        <h3>${esc(t('decision'))}</h3>
+        <div class="grid-2">
+          <div class="field" data-field="approved_amount"><label>${esc(t('approved_amount'))}</label><div class="input-money"><input class="input" id="apAmt" inputmode="decimal"></div></div>
+          <div class="field"><label>${esc(t('approver_name'))}</label><input class="input" id="apName"></div>
+        </div>
+        <div class="field" data-field="signature" style="margin-top:12px"><span class="label">${esc(t('approver_signature'))}
+          <button type="button" class="btn btn-ghost btn-sm" id="apSigClear">${esc(t('sig_clear'))}</button></span>
+          <div class="sig-wrap"><canvas id="apSig"></canvas><span class="sig-line"></span><span class="sig-hint">${esc(t('sig_hint'))}</span></div></div>
+        <div class="field" data-field="note" style="margin-top:12px"><label>${esc(t('decision_note'))} <span class="muted small">(${esc(t('decision_note_hint'))})</span></label>
+          <textarea class="input" id="apNote" rows="2"></textarea></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn btn-ok" id="approveBtn">✓ ${esc(t('approve'))}</button>
+          <button class="btn" id="returnBtn">↩ ${esc(t('return_info'))}</button>
+          <span class="spacer"></span>
+          <button class="btn btn-bad" id="rejectBtn">✕ ${esc(t('reject'))}</button>
+        </div></div>` : ''}
+      ${paperHTML(s)}
+      <h3 style="margin-top:20px">${esc(t('d_attachments'))}</h3>${attachmentsHTML(s)}
+      <h3 style="margin-top:20px">${esc(t('d_history'))}</h3>${historyHTML(s)}`;
+    if (pending) {
+      const q = x => document.getElementById(x);
+      q('apAmt').value = prev?.amt ?? d.refund_amount.toFixed(2);
+      q('apName').value = prev?.name ?? user.name;
+      q('apNote').value = prev?.note ?? '';
+      pad = new SignaturePad(q('apSig'));
+      if (prev?.sig) requestAnimationFrame(() => pad.load(prev.sig));
+      q('apSigClear').onclick = () => pad.clear();
+      q('approveBtn').onclick = () => decide('approve');
+      q('returnBtn').onclick = () => decide('return');
+      q('rejectBtn').onclick = async () => {
+        const ok = await modal({ title: esc(t('reject')), body: `<p>${esc(t('confirm_reject', { ref: s.ref }))}</p>`,
+          actions: [{ label: t('cancel'), value: false }, { label: t('reject'), cls: 'btn-bad', value: true }] });
+        if (ok) decide('reject');
+      };
+    }
+  }
+
+  async function decide(action) {
+    const panel = document.getElementById('decision');
+    const body = {
+      action,
+      approved_amount: Number(document.getElementById('apAmt').value.replace(/[^0-9.]/g, '')),
+      approver_name: document.getElementById('apName').value.trim(),
+      signature: pad.toDataURL(),
+      note: document.getElementById('apNote').value.trim(),
+    };
+    try {
+      await api(`/api/submissions/${selected.id}/decision`, { method: 'POST', body });
+      toast(t(action === 'approve' ? 'toast_approved' : action === 'reject' ? 'toast_rejected' : 'toast_returned'));
+      await load(); refreshCounts();
+    } catch (ex) {
+      if (ex.data?.errors) showFieldErrors(panel, ex.data.errors.map(e => e.field === 'approved_amount' && e.code === 'amount' && body.approved_amount > selected.data.amount_paid ? { ...e, code: 'exceeds_paid' } : e));
+      else toast(errorText(ex.data?.error || ex.message));
+    }
+  }
+
+  onLang(() => { renderList(); if (selected) renderDetail(readDecision()); });
+  await load();
+  const first = all.find(x => x.status === 'pending_approval');
+  if (first && innerWidth > 1000) openDetail(first.id);
+</script>
+</body>
+</html>

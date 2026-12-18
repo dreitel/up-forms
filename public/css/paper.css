@@ -1,0 +1,44 @@
+/* Replica of the United Porte paper letterhead form, used for viewing and printing. */
+.paper { background: #fff; color: #111; font-family: "Times New Roman", Times, Georgia, serif; position: relative;
+  border: 7px solid var(--up-orange, #F69A1F); padding: 46px 44px 34px; margin: 26px auto 10px; max-width: 820px; font-size: 15px; }
+.paper .lh-logo { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); background: #fff; padding: 0 14px;
+  display: flex; align-items: center; gap: 10px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; white-space: nowrap; }
+.paper .lh-logo img { width: 36px; height: 36px; }
+.paper .lh-logo span { font-size: 38px; letter-spacing: -.5px; line-height: 1; }
+.paper .lh-logo b { color: var(--up-orange, #F69A1F); }
+.paper .lh-side { position: absolute; top: 50%; width: 26px; height: 26px; background: #fff url(../img/logo-mark.svg) center/22px no-repeat; transform: translateY(-50%); }
+.paper .lh-side.l { left: -17px; } .paper .lh-side.r { right: -17px; }
+.paper .tagline { text-align: center; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 700; font-size: 12px; color: #555; letter-spacing: .3px; margin-top: 4px; }
+.paper .tagline i { color: var(--up-orange, #F69A1F); font-style: normal; }
+.paper h1 { text-align: center; font-size: 30px; margin: 14px 0 20px; font-family: "Times New Roman", Times, serif; }
+.paper .bar { background: var(--up-peach, #F9C08F); font-weight: 700; font-size: 17px; padding: 3px 12px; margin: 18px 0 10px 16px; }
+.paper .line { display: grid; grid-template-columns: 230px 1fr; gap: 10px; padding: 4px 0; align-items: end; }
+.paper .line .l { font-weight: 700; }
+.paper .line .v { border-bottom: 1px solid #222; min-height: 22px; padding: 0 4px 1px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 14px; color: #0b2a6b; }
+.paper .box { padding: 2px 0; }
+.paper .box::before { content: "☐"; margin-right: 6px; }
+.paper .box.on::before { content: "☒"; color: #0b2a6b; }
+.paper .box .v { border-bottom: 1px solid #222; padding: 0 6px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 14px; color: #0b2a6b; }
+.paper .sig-line { display: flex; gap: 20px; align-items: end; margin-top: 10px; flex-wrap: wrap; }
+.paper .sig-line .sig { border-bottom: 1px solid #222; width: 260px; height: 64px; display: flex; align-items: end; }
+.paper .sig-line .sig img { max-height: 62px; max-width: 100%; }
+.paper .note { border-top: 1px solid #222; margin-top: 22px; padding-top: 8px; }
+.paper .note ul { margin: 8px 0 0; padding-left: 40px; }
+.paper .note li { margin: 6px 0; }
+.paper .stamp { margin-top: 18px; border: 2px solid #2E7D4F; color: #1d4f33; padding: 10px 14px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 13px; }
+.paper .stamp.acc { border-color: #1F5E9A; color: #163f66; }
+.paper .stamp.bad { border-color: #B3261E; color: #6b1712; }
+.paper .stamp h4 { margin: 0 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: .5px; }
+.paper .stamp .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 4px 16px; }
+.paper .stamp img { max-height: 54px; }
+.paper .refno { position: absolute; top: 12px; right: 18px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 12px; color: #555; }
+@media (max-width: 640px) { .paper { padding: 40px 16px 20px; } .paper .line { grid-template-columns: 1fr; } .paper .lh-logo span { font-size: 26px; } }
+
+@media print {
+  @page { size: letter; margin: 10mm; }
+  body { background: #fff !important; }
+  .topbar, .no-print, .toast { display: none !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  .paper { margin: 30px 0 0; box-shadow: none; max-width: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .paper * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

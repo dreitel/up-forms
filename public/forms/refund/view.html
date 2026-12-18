@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refund request · UP Forms · United Porte</title>
+<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css"><link rel="stylesheet" href="css/paper.css">
+</head>
+<body>
+<main>
+  <div class="page-head no-print">
+    <div><h1 id="ref"></h1><div id="status"></div></div>
+    <span class="spacer"></span>
+    <a class="btn hidden" id="editBtn" data-i18n="edit"></a>
+    <button class="btn btn-primary" onclick="print()" data-i18n="print"></button>
+  </div>
+  <div id="paper"></div>
+  <div class="grid-2 no-print" style="margin-top:20px;max-width:820px;margin-inline:auto">
+    <div class="card"><h3 data-i18n="d_attachments"></h3><div id="attach"></div></div>
+    <div class="card"><h3 data-i18n="d_history"></h3><div id="history"></div>
+      <div class="field" style="margin-top:12px"><label for="comment" data-i18n="d_add_comment"></label>
+        <textarea class="input" id="comment" rows="2"></textarea>
+        <div><button class="btn btn-sm" id="commentBtn" data-i18n="save"></button></div></div>
+    </div>
+  </div>
+</main>
+<script type="module">
+  import { boot, api, t, esc, onLang, statusBadge, toast } from './js/core.js';
+  import { paperHTML, attachmentsHTML, historyHTML } from './js/refund-view.js';
+  const user = await boot({});
+  const id = new URLSearchParams(location.search).get('id');
+  let s;
+  async function load() { s = (await api(`/api/submissions/${encodeURIComponent(id)}`)).submission; render(); }
+  function render() {
+    document.title = `${s.ref} · UP Forms`;
+    document.getElementById('ref').textContent = `${t('form_refund')} ${s.ref}`;
+    document.getElementById('status').innerHTML = statusBadge(s.status) + ` <span class="small muted">${esc(t(s.data.source === 'ocr' ? 'd_source_ocr' : 'd_source_manual'))}</span>`;
+    document.getElementById('paper').innerHTML = paperHTML(s);
+    document.getElementById('attach').innerHTML = attachmentsHTML(s);
+    document.getElementById('history').innerHTML = historyHTML(s);
+    const edit = document.getElementById('editBtn');
+    edit.classList.toggle('hidden', !(s.status === 'needs_info' && s.created_by.id === user.id));
+    edit.href = `forms/refund/new?id=${s.id}`;
+  }
+  document.getElementById('commentBtn').onclick = async () => {
+    const c = document.getElementById('comment');
+    if (!c.value.trim()) return;
+    await api(`/api/submissions/${s.id}/comment`, { method: 'POST', body: { note: c.value } });
+    c.value = ''; toast(t('toast_saved')); load();
+  };
+  await load(); onLang(render);
+</script>
+</body>
+</html>

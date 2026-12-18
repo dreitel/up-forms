@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · UP Forms · United Porte</title>
+<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css">
+</head>
+<body>
+<div class="login-wrap">
+  <form class="login-card" id="f">
+    <div class="logo"><img src="img/logo.svg" alt="United Porte" height="40"></div>
+    <div style="text-align:center;margin-bottom:18px">
+      <div class="small muted" style="font-weight:700;letter-spacing:.3px" data-i18n="tagline"></div>
+      <h2 style="margin-top:14px" data-i18n="login_title"></h2>
+    </div>
+    <div class="field"><label for="u" data-i18n="username"></label><input class="input" id="u" autocomplete="username" required></div>
+    <div class="field" style="margin-top:12px"><label for="p" data-i18n="password"></label><input class="input" id="p" type="password" autocomplete="current-password" required></div>
+    <div id="err" class="alert alert-bad hidden" style="margin-top:12px"></div>
+    <div id="demo" class="alert alert-warn hidden" style="margin-top:14px;display:block"></div>
+    <div class="row" style="margin-top:18px">
+      <button class="lang-btn" type="button" id="lang"><span aria-hidden="true">🌐</span><span data-i18n="lang_switch"></span></button>
+      <span class="spacer"></span>
+      <button class="btn btn-primary" type="submit" data-i18n="sign_in"></button>
+    </div>
+  </form>
+</div>
+<script type="module">
+  import { applyI18n, toggleLang, onLang, api, errorText, STATIC, t, esc } from './js/core.js';
+  const u = document.getElementById('u'), p = document.getElementById('p');
+  applyI18n();
+  document.getElementById('lang').onclick = toggleLang;
+  if (STATIC) {
+    // Demo build: show the starter accounts; click one to fill the form.
+    const { DEMO_ACCOUNTS } = await import('./js/demo-api.js');
+    const box = document.getElementById('demo');
+    const render = () => {
+      box.innerHTML = `<b>🧪 ${esc(t('demo_title'))}</b> <span class="small">${esc(t('demo_banner'))}</span>
+        <div class="small" style="margin:8px 0 4px;font-weight:700">${esc(t('demo_accounts'))}:</div>` +
+        DEMO_ACCOUNTS.map(a => `<button type="button" class="btn btn-sm" style="margin:2px" data-u="${esc(a.username)}" data-p="${esc(a.password)}">${esc(a.username)} · ${esc(t('role_' + a.role))}</button>`).join('');
+    };
+    render(); onLang(render);
+    box.classList.remove('hidden');
+    box.onclick = e => { const b = e.target.closest('[data-u]'); if (b) { u.value = b.dataset.u; p.value = b.dataset.p; } };
+  }
+  document.getElementById('f').onsubmit = async e => {
+    e.preventDefault();
+    const err = document.getElementById('err');
+    err.classList.add('hidden');
+    try {
+      await api('/api/login', { method: 'POST', body: { username: u.value.trim(), password: p.value } });
+      const next = new URLSearchParams(location.search).get('next');
+      location.href = next && next.startsWith('/') && !next.startsWith('//') ? next : './';
+    } catch (ex) {
+      err.textContent = errorText(ex.message);
+      err.classList.remove('hidden');
+    }
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounting · UP Forms · United Porte</title>
+<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css"><link rel="stylesheet" href="css/paper.css">
+<style>.detail-panel .paper { zoom: .82; margin-top: 30px; }</style>
+</head>
+<body>
+<main>
+  <div class="page-head"><div><h1 data-i18n="acc_title"></h1><div class="muted" data-i18n="acc_sub"></div></div>
+    <span class="spacer"></span><button class="btn" id="csvBtn" data-i18n="export_csv"></button></div>
+  <div class="split">
+    <div class="card">
+      <div class="tabs" id="tabs"></div>
+      <div class="table-wrap"><table class="list">
+        <thead><tr><th data-i18n="col_ref"></th><th data-i18n="col_customer"></th><th data-i18n="col_invoice"></th><th class="num" data-i18n="col_approved"></th><th data-i18n="col_date"></th></tr></thead>
+        <tbody id="rows"></tbody></table></div>
+      <div id="empty" class="empty hidden" data-i18n="no_requests"></div>
+    </div>
+    <div class="card detail-panel" id="detail"><div class="empty" data-i18n="select_request"></div></div>
+  </div>
+  <datalist id="methods"></datalist>
+</main>
+<script type="module">
+  import { boot, api, t, esc, money, fmtDate, today, onLang, statusBadge, toast, showFieldErrors, refreshCounts, copyText, errorText } from './js/core.js';
+  import { paperHTML, attachmentsHTML, historyHTML, listRowsHTML, methodLabel, METHODS } from './js/refund-view.js';
+  await boot({ active: 'accounting', roles: ['accountant', 'admin'] });
+  const TABS = [['approved', 'tab_to_process'], ['processed', 'tab_done']];
+  let tab = 'approved', all = [], selected = null;
+
+  async function load() {
+    all = (await api('/api/submissions?type=refund&status=approved,processed')).submissions;
+    renderList();
+  }
+  function renderList() {
+    document.getElementById('methods').innerHTML = METHODS.map(m => `<option value="${esc(t('m_' + m))}">`).join('');
+    document.getElementById('tabs').innerHTML = TABS.map(([s, l]) =>
+      `<button type="button" data-tab="${s}" class="${s === tab ? 'active' : ''}">${esc(t(l))}<span class="count">${all.filter(x => x.status === s).length}</span></button>`).join('');
+    const list = all.filter(x => x.status === tab);
+    document.getElementById('rows').innerHTML = listRowsHTML(list, ['ref', 'customer', 'invoice', 'approved', 'date']);
+    document.getElementById('empty').classList.toggle('hidden', list.length > 0);
+    document.querySelectorAll('#rows tr').forEach(tr => tr.classList.toggle('selected', selected && tr.dataset.id == selected.id));
+  }
+  document.getElementById('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; renderList(); } };
+  document.getElementById('rows').onclick = e => { const tr = e.target.closest('tr[data-id]'); if (tr) openDetail(tr.dataset.id); };
+
+  async function openDetail(id) { selected = (await api(`/api/submissions/${id}`)).submission; renderDetail(); renderList(); }
+
+  // 1C (en_US) expects MM/DD/YYYY.
+  const usDate = v => (/^\d{4}-\d{2}-\d{2}$/.test(v || '') ? `${v.slice(5, 7)}/${v.slice(8, 10)}/${v.slice(0, 4)}` : v);
+  function copyRows(s) {
+    const d = s.data, a = s.approval || {};
+    const reasons = (d.reasons || []).filter(r => r !== 'details').map(r => t('r_' + r)).concat(d.reasons?.includes('details') ? [d.reason_details] : []).join('; ');
+    return [
+      ['col_ref', s.ref], ['f_customer_name', d.customer_name], ['f_phone', d.phone], ['f_invoice_no', d.invoice_no],
+      ['f_purchase_date', usDate(d.purchase_date)], ['f_amount_paid', d.amount_paid?.toFixed(2)], ['approved_amount', a.approved_amount?.toFixed(2)],
+      ['f_refund_method', methodLabel(d)], ['sec_b', reasons], ['approver_name', `${a.approver_name || ''} · ${fmtDate(a.at)}`],
+    ];
+  }
+
+  function renderDetail(prev = {}) {
+    const s = selected, a = s.approval || {};
+    const todo = s.status === 'approved';
+    document.getElementById('detail').innerHTML = `
+      <div class="row"><h2 style="margin:0">${esc(s.ref)}</h2>${statusBadge(s.status)}<span class="spacer"></span>
+        <a class="btn btn-sm" href="forms/refund/view?id=${s.id}" target="_blank" rel="noopener">${esc(t('d_open_form'))} ↗</a></div>
+      <div class="kpi" style="margin:14px 0">
+        <div><span class="muted small">${esc(t('approved_amount'))}</span><b style="color:var(--ok)">${money(a.approved_amount)}</b></div>
+        <div><span class="muted small">${esc(t('f_refund_method'))}</span><b style="font-size:16px">${esc(methodLabel(s.data))}</b></div>
+      </div>
+      <div class="card"><h3>${esc(t('acc_copy_title'))}</h3>
+        ${copyRows(s).map(([k, v], i) => `<div class="copy-row"><span>${esc(t(k))}</span><span class="row" style="gap:6px"><b>${esc(v || t('none'))}</b>
+          ${v ? `<button type="button" class="btn btn-ghost btn-sm" data-copy="${i}">${esc(t('copy'))}</button>` : ''}</span></div>`).join('')}
+      </div>
+      ${todo ? `<div class="card" id="accForm" style="border-color:var(--up-orange);background:var(--up-cream)">
+        <h3>${esc(t('acc_form_title'))}</h3>
+        <div class="grid-2">
+          <div class="field" data-field="doc_no_1c"><label>${esc(t('f_doc_no_1c'))}</label><input class="input" id="a_doc"></div>
+          <div class="field" data-field="payment_ref"><label>${esc(t('f_payment_ref'))}</label><input class="input" id="a_ref" placeholder="${esc(t('f_payment_ref_hint'))}"></div>
+          <div class="field" data-field="refund_date"><label>${esc(t('f_refund_date'))}</label><input class="input" type="date" id="a_date"></div>
+          <div class="field" data-field="amount_refunded"><label>${esc(t('f_amount_refunded'))}</label><div class="input-money"><input class="input" id="a_amt" inputmode="decimal"></div></div>
+          <div class="field" data-field="method_used"><label>${esc(t('f_method_used'))}</label><input class="input" id="a_method" list="methods"></div>
+          <div class="field"><label>${esc(t('f_acc_note'))}</label><input class="input" id="a_note"></div>
+        </div>
+        <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn btn-ok" id="processBtn">✓ ${esc(t('mark_processed'))}</button></div>
+      </div>` : ''}
+      ${paperHTML(s)}
+      <h3 style="margin-top:20px">${esc(t('d_attachments'))}</h3>${attachmentsHTML(s)}
+      <h3 style="margin-top:20px">${esc(t('d_history'))}</h3>${historyHTML(s)}`;
+    const rows = copyRows(s);
+    document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copyText(String(rows[b.dataset.copy][1]), b));
+    if (todo) {
+      const q = x => document.getElementById(x);
+      q('a_doc').value = prev.doc ?? ''; q('a_ref').value = prev.ref ?? '';
+      q('a_date').value = prev.date ?? today();
+      q('a_amt').value = prev.amt ?? a.approved_amount?.toFixed(2) ?? '';
+      q('a_method').value = prev.method ?? methodLabel(s.data);
+      q('a_note').value = prev.note ?? '';
+      q('processBtn').onclick = process;
+    }
+  }
+  const readForm = () => { const q = x => document.getElementById(x); return q('a_doc') ? { doc: q('a_doc').value, ref: q('a_ref').value, date: q('a_date').value, amt: q('a_amt').value, method: q('a_method').value, note: q('a_note').value } : {}; };
+
+  async function process() {
+    const f = readForm();
+    try {
+      await api(`/api/submissions/${selected.id}/accounting`, { method: 'POST', body: {
+        doc_no_1c: f.doc, payment_ref: f.ref, refund_date: f.date, amount_refunded: Number(String(f.amt).replace(/[^0-9.]/g, '')), method_used: f.method, note: f.note } });
+      toast(t('toast_processed'));
+      await load(); refreshCounts();
+      await openDetail(selected.id);
+    } catch (ex) {
+      if (ex.data?.errors) showFieldErrors(document.getElementById('accForm'), ex.data.errors);
+      else toast(errorText(ex.data?.error || ex.message));
+    }
+  }
+
+  document.getElementById('csvBtn').onclick = () => {
+    const list = all.filter(x => x.status === tab);
+    const head = ['Ref', 'Status', 'Customer', 'Invoice', 'Amount paid', 'Requested', 'Approved', 'Approved by', 'Approved at', '1C doc', 'Payment ref', 'Refund date', 'Amount refunded', 'Method used', 'Submitted by'];
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = list.map(s => [s.ref, s.status, s.summary.customer_name, s.summary.invoice_no, s.summary.amount_paid, s.summary.refund_amount,
+      s.approval?.approved_amount, s.approval?.approver_name, s.approval?.at, s.accounting?.doc_no_1c, s.accounting?.payment_ref,
+      s.accounting?.refund_date, s.accounting?.amount_refunded, s.accounting?.method_used, s.created_by?.name].map(q).join(','));
+    const blob = new Blob(['\ufeff' + [head.map(q).join(','), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `refunds-${tab}-${today()}.csv` });
+    a.click(); URL.revokeObjectURL(a.href);
+  };
+
+  onLang(() => { renderList(); if (selected) renderDetail(readForm()); });
+  await load();
+  const first = all.find(x => x.status === 'approved');
+  if (first && innerWidth > 1000) openDetail(first.id);
+</script>
+</body>
+</html>

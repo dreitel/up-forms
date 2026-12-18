@@ -1,0 +1,25 @@
+{
+  "name": "up-forms",
+  "version": "1.0.0",
+  "description": "United Porte company forms: refund requests with on-device invoice OCR, admin approval and accounting portals",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node --no-warnings=ExperimentalWarning server/server.js",
+    "test": "node --no-warnings --test test/*.test.mjs",
+    "test:e2e": "node scripts/e2e-all.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
+    "preview:pages": "node scripts/build-pages.mjs && node scripts/serve-dist.mjs"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/rus": "^1.0.0",
+    "express": "^4.22.3",
+    "multer": "^1.4.4",
+    "pdfjs-dist": "^6.5.438",
+    "tesseract.js": "^7.0.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users · UP Forms · United Porte</title>
+<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css">
+</head>
+<body>
+<main>
+  <div class="page-head"><div><h1 data-i18n="users_title"></h1><div class="muted" data-i18n="users_sub"></div></div>
+    <span class="spacer"></span><button class="btn" id="myPw" data-i18n="change_my_password"></button><button class="btn btn-primary" id="addBtn" data-i18n="add_user"></button></div>
+  <div class="card"><div class="table-wrap"><table class="list">
+    <thead><tr><th data-i18n="name"></th><th data-i18n="username"></th><th data-i18n="roles"></th><th data-i18n="col_status"></th><th></th></tr></thead>
+    <tbody id="rows"></tbody></table></div></div>
+</main>
+<script type="module">
+  import { boot, api, t, esc, onLang, modal, toast, errorText } from './js/core.js';
+  const me = await boot({ active: 'users', roles: 'admin' });
+  const ROLES = ['staff', 'admin', 'accountant'];
+  let users = [];
+  async function load() { users = (await api('/api/users')).users; render(); }
+  function render() {
+    document.getElementById('rows').innerHTML = users.map(u => `<tr data-id="${u.id}" style="cursor:default">
+      <td><b>${esc(u.name)}</b></td><td>${esc(u.username)}</td>
+      <td>${ROLES.map(r => `<label class="small" style="margin-right:10px;white-space:nowrap"><input type="checkbox" data-role="${r}" ${u.roles.includes(r) ? 'checked' : ''}> ${esc(t('role_' + r))}</label>`).join('')}</td>
+      <td>${u.active ? `<span class="status status-processed">${esc(t('active'))}</span>` : `<span class="status status-rejected">${esc(t('disabled'))}</span>`}</td>
+      <td class="row" style="justify-content:flex-end"><button class="btn btn-sm" data-act="pw">${esc(t('set_password'))}</button>
+        <button class="btn btn-sm ${u.active ? 'btn-bad' : ''}" data-act="toggle">${esc(t(u.active ? 'disable' : 'enable'))}</button></td></tr>`).join('');
+  }
+  const patch = async (id, body) => { try { await api(`/api/users/${id}`, { method: 'PATCH', body }); toast(t('toast_saved')); } catch (ex) { toast(errorText(ex.data?.error || ex.message)); } await load(); };
+  document.getElementById('rows').onchange = e => {
+    const cb = e.target.closest('[data-role]'); if (!cb) return;
+    const tr = cb.closest('tr');
+    patch(tr.dataset.id, { roles: [...tr.querySelectorAll('[data-role]:checked')].map(x => x.dataset.role) });
+  };
+  document.getElementById('rows').onclick = async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const u = users.find(x => x.id == b.closest('tr').dataset.id);
+    if (b.dataset.act === 'toggle') return patch(u.id, { active: !u.active });
+    const pw = await modal({ title: esc(t('set_password')) + ' · ' + esc(u.name),
+      body: `<div class="field"><label>${esc(t('new_password'))}</label><input class="input" type="password" id="np" autocomplete="new-password"></div>`,
+      actions: [{ label: t('cancel') }, { label: t('save'), cls: 'btn-primary', onClick: () => { const v = document.getElementById('np').value; if (v.length < 8) { toast(t('err_password_too_short')); return false; } pwVal = v; }, value: true }] });
+    if (pw) patch(u.id, { password: pwVal });
+  };
+  let pwVal = '';
+  document.getElementById('addBtn').onclick = async () => {
+    let body;
+    await modal({ title: esc(t('add_user')),
+      body: `<div class="field"><label>${esc(t('name'))}</label><input class="input" id="nu_name"></div>
+        <div class="field"><label>${esc(t('username'))}</label><input class="input" id="nu_user" autocomplete="off"></div>
+        <div class="field"><label>${esc(t('password'))}</label><input class="input" id="nu_pw" type="password" autocomplete="new-password"></div>
+        <div class="field"><span class="label">${esc(t('roles'))}</span><div>${ROLES.map(r => `<label class="check"><input type="checkbox" data-nr="${r}" ${r === 'staff' ? 'checked' : ''}> ${esc(t('role_' + r))}</label>`).join('')}</div></div>`,
+      actions: [{ label: t('cancel') }, { label: t('save'), cls: 'btn-primary', onClick: async b => {
+        body = { name: b.querySelector('#nu_name').value.trim(), username: b.querySelector('#nu_user').value.trim(), password: b.querySelector('#nu_pw').value,
+          roles: [...b.querySelectorAll('[data-nr]:checked')].map(x => x.dataset.nr) };
+        try { await api('/api/users', { method: 'POST', body }); toast(t('toast_saved')); load(); }
+        catch (ex) { toast(errorText(ex.data?.error || ex.message), 4000); return false; }
+      } }] });
+  };
+  document.getElementById('myPw').onclick = async () => {
+    await modal({ title: esc(t('change_my_password')),
+      body: `<div class="field"><label>${esc(t('current_password'))}</label><input class="input" type="password" id="cp"></div>
+        <div class="field"><label>${esc(t('new_password'))}</label><input class="input" type="password" id="np2" autocomplete="new-password"></div>`,
+      actions: [{ label: t('cancel') }, { label: t('save'), cls: 'btn-primary', onClick: async b => {
+        try { await api('/api/me/password', { method: 'POST', body: { current: b.querySelector('#cp').value, next: b.querySelector('#np2').value } }); toast(t('toast_saved')); }
+        catch (ex) { toast(errorText(ex.data?.error || ex.message), 4000); return false; }
+      } }] });
+  };
+  onLang(render); load();
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refund request · UP Forms · United Porte</title>
+<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css"><link rel="stylesheet" href="css/paper.css">
+</head>
+<body>
+<main>
+  <div class="page-head"><div><h1 id="title" data-i18n="new_title"></h1><div class="muted small" data-i18n="form_title"></div></div></div>
+
+  <ol class="stepper" id="stepper">
+    <li data-i18n="step_source"></li><li data-i18n="step_details"></li><li data-i18n="step_amount"></li><li data-i18n="step_reason"></li><li data-i18n="step_auth"></li>
+  </ol>
+
+  <div id="returnedBanner" class="alert alert-info hidden" style="margin-bottom:14px"></div>
+
+  <form id="wizard" novalidate autocomplete="off">
+    <!-- STEP 0: source -->
+    <section class="step" data-step="0">
+      <div id="chooser">
+        <h2 data-i18n="src_title"></h2>
+        <div class="choice-grid">
+          <label class="choice" id="dropzone" tabindex="0">
+            <span class="icon">🧾</span>
+            <h3 data-i18n="src_upload"></h3>
+            <span class="muted small" data-i18n="src_upload_desc"></span>
+            <span class="btn btn-primary" data-i18n="src_upload_btn"></span>
+            <span class="muted small" data-i18n="src_drop"></span>
+            <input type="file" id="invoiceInput" accept="image/*,application/pdf" class="hidden">
+          </label>
+          <button type="button" class="choice" id="manualBtn">
+            <span class="icon">✍️</span>
+            <h3 data-i18n="src_manual"></h3>
+            <span class="muted small" data-i18n="src_manual_desc"></span>
+            <span class="btn" data-i18n="continue"></span>
+          </button>
+        </div>
+      </div>
+      <div id="reading" class="card hidden">
+        <div class="grid-2" style="align-items:center">
+          <div><img id="readingPreview" class="preview-thumb" alt=""></div>
+          <div>
+            <h2 id="readingTitle" data-i18n="ocr_reading"></h2>
+            <p class="muted" id="readingStatus"></p>
+            <div class="progress"><div id="readingBar"></div></div>
+            <div id="readingError" class="alert alert-bad hidden" style="margin-top:14px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1: section A details -->
+    <section class="step hidden" data-step="1">
+      <div class="card">
+        <div class="section-bar" data-i18n="sec_a"></div>
+        <div id="ocrBanner" class="alert alert-info hidden" style="margin-bottom:12px"></div>
+        <div id="missingBanner" class="alert alert-warn hidden" style="margin-bottom:12px"></div>
+        <div class="grid-2">
+          <div class="field" data-field="request_date"><label><span data-i18n="f_request_date"></span></label><input class="input" type="date" name="request_date"></div>
+          <div class="field" data-field="invoice_no"><label><span data-i18n="f_invoice_no"></span><span class="tag-slot"></span></label><input class="input" name="invoice_no"></div>
+          <div class="field" data-field="customer_name"><label><span data-i18n="f_customer_name"></span><span class="tag-slot"></span></label><input class="input" name="customer_name"></div>
+          <div class="field" data-field="phone"><label><span data-i18n="f_phone"></span><span class="tag-slot"></span></label><input class="input" type="tel" name="phone" inputmode="tel"></div>
+          <div class="field" data-field="purchase_date"><label><span data-i18n="f_purchase_date"></span><span class="tag-slot"></span></label><input class="input" type="date" name="purchase_date"></div>
+          <div class="field" data-field="amount_paid"><label><span data-i18n="f_amount_paid"></span><span class="tag-slot"></span></label><div class="input-money"><input class="input" name="amount_paid" inputmode="decimal"></div></div>
+        </div>
+        <details id="ocrDetails" class="hidden" style="margin-top:16px">
+          <summary class="small" style="cursor:pointer;font-weight:700" data-i18n="ocr_text"></summary>
+          <div class="grid-2" style="margin-top:8px"><img id="ocrPreview" class="preview-thumb" alt=""><pre class="ocr-text" id="ocrText"></pre></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- STEP 2: amount + method -->
+    <section class="step hidden" data-step="2">
+      <div class="card">
+        <h2 data-i18n="amount_title"></h2>
+        <p id="paidLine" class="muted"></p>
+        <div class="amount-options">
+          <button type="button" class="amount-opt" data-type="full"><b data-i18n="amount_full"></b><div class="muted small" data-i18n="amount_full_desc"></div><div class="big" id="fullAmt"></div></button>
+          <button type="button" class="amount-opt" data-type="partial"><b data-i18n="amount_partial"></b><div class="muted small" data-i18n="amount_partial_desc"></div><div class="big" id="partialAmt">$ …</div></button>
+        </div>
+        <div id="partialBox" class="hidden" style="margin-top:16px">
+          <div class="grid-2">
+            <div class="field" data-field="refund_amount"><label for="refundAmt" data-i18n="amount_enter"></label><div class="input-money"><input class="input" id="refundAmt" name="refund_amount" inputmode="decimal"></div>
+              <span class="small muted" id="pctLine"></span></div>
+            <div class="field"><span class="label" data-i18n="amount_quick"></span>
+              <div class="row"><button type="button" class="btn btn-sm" data-pct="75" data-i18n="amount_less_restock"></button><button type="button" class="btn btn-sm" data-pct="50" data-i18n="amount_half"></button></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <div class="field" data-field="refund_method"><label for="method"><span data-i18n="f_refund_method"></span></label>
+            <select class="input" name="refund_method" id="method"></select><span class="small muted" data-i18n="method_hint"></span></div>
+          <div class="field hidden" data-field="refund_method_other" id="methodOtherBox"><label data-i18n="f_refund_method_other"></label><input class="input" name="refund_method_other"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: reason (B) + return (C) -->
+    <section class="step hidden" data-step="3">
+      <div class="card">
+        <div class="section-bar" data-i18n="sec_b"></div>
+        <p class="small muted" data-i18n="reason_hint"></p>
+        <div data-field="reasons" id="reasonsBox"></div>
+        <div class="field" data-field="reason_details" style="margin-top:6px">
+          <label class="check" id="detailsCheck"><input type="checkbox" name="reasons" value="details"><span data-i18n="r_details"></span></label>
+          <textarea class="input" name="reason_details" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-bar" data-i18n="sec_c"></div>
+        <p class="small muted" data-i18n="return_hint"></p>
+        <div data-field="goods_return">
+          <label class="check"><input type="radio" name="goods_return" value="returned"><span data-i18n="g_returned"></span></label>
+          <label class="check"><input type="radio" name="goods_return" value="planned"><span><span data-i18n="g_planned"></span> … <span class="muted" data-i18n="g_planned_suffix"></span></span></label>
+          <div class="field hidden" data-field="goods_return_date" id="plannedBox" style="margin:4px 0 8px 38px;max-width:240px"><input class="input" type="date" name="goods_return_date"></div>
+          <label class="check"><input type="radio" name="goods_return" value="not_needed"><span data-i18n="g_not_needed"></span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: authorization (D) + review -->
+    <section class="step hidden" data-step="4">
+      <div class="card">
+        <div class="section-bar" data-i18n="sec_d"></div>
+        <div class="grid-2">
+          <div class="field" data-field="customer_ack"><label data-i18n="f_customer_ack"></label><input class="input" name="customer_ack"><span class="small muted" data-i18n="f_customer_ack_hint"></span></div>
+          <div class="field" data-field="rep_name"><label data-i18n="f_rep_name"></label><input class="input" name="rep_name"><span class="small muted" data-i18n="auth_rep_hint"></span></div>
+          <div class="field" data-field="rep_signature"><span class="label"><span data-i18n="f_signature"></span>
+              <button type="button" class="btn btn-ghost btn-sm" id="sigClear" data-i18n="sig_clear"></button></span>
+            <div class="sig-wrap"><canvas id="sig"></canvas><span class="sig-line"></span><span class="sig-hint" data-i18n="sig_hint"></span></div></div>
+          <div class="field" data-field="rep_signature_date"><label data-i18n="f_date"></label><input class="input" type="date" name="rep_signature_date"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="supporting"></h3>
+        <p class="small muted" data-i18n="supporting_desc"></p>
+        <div id="invoiceAttached" class="small" style="margin-bottom:8px"></div>
+        <ul id="supportList" class="small" style="padding-left:18px"></ul>
+        <label class="btn btn-sm"><span data-i18n="add_files"></span><input type="file" id="supportInput" multiple accept="image/*,application/pdf" class="hidden"></label>
+        <div class="field hidden" id="resubmitBox" style="margin-top:14px"><label data-i18n="resubmit_note"></label><textarea class="input" id="resubmitNote" rows="2"></textarea></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="review_title"></h2>
+        <div id="review"></div>
+      </div>
+    </section>
+
+    <div id="formError" class="alert alert-bad hidden" style="margin-top:14px"></div>
+    <div class="row no-print" id="navRow" style="margin-top:18px">
+      <button type="button" class="btn" id="backBtn" data-i18n="back"></button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-primary" id="nextBtn" data-i18n="next"></button>
+      <button type="submit" class="btn btn-primary hidden" id="submitBtn" data-i18n="submit_to_admin"></button>
+    </div>
+  </form>
+
+  <div id="sent" class="card hidden" style="text-align:center;padding:40px 20px">
+    <div style="font-size:44px">✅</div>
+    <h2 data-i18n="sent_title"></h2>
+    <p id="sentBody"></p>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <a class="btn btn-primary" id="sentView" data-i18n="sent_view"></a>
+      <a class="btn" href="forms/refund/new" data-i18n="sent_new"></a>
+    </div>
+  </div>
+</main>
+<script type="module" src="js/refund-new.js"></script>
+</body>
+</html>

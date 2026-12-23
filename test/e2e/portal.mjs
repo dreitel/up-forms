@@ -149,6 +149,20 @@ await step('moderator sees the report but cannot change roles or touch admins', 
   assert.ok(await p.locator('#accessCard').isHidden());
 });
 
+await step('accountant sees refunds only; owner can edit a name', async () => {
+  await logout(); await login('accounting', 'UnitedPorte!acct');
+  await p.waitForSelector('#tools .hub-card');
+  assert.deepEqual((await navItems()).map(x => x.trim()), ['Home', 'Refunds', 'Settings']);
+  await go('training'); await p.waitForURL(BASE);
+  await logout(); await login('admin', 'UnitedPorte!admin');
+  await go('users'); await row('maria').waitFor();
+  await row('maria').locator('[data-act="edit"]').click();
+  await p.fill('#eu_name', 'Maria Renamed'); await p.click('.modal .btn-primary');
+  await p.locator('#rows tr', { hasText: 'Maria Renamed' }).waitFor();
+  await shot('roles');
+  await logout(); await login('maria', 'Maria-pass-123');
+});
+
 await step('phone width has no sideways scrolling', async () => {
   await p.setViewportSize({ width: 390, height: 800 });
   for (const path of ['', 'training', 'decks', 'academy', 'users', 'reports']) {

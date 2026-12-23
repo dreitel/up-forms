@@ -84,3 +84,22 @@ test('saved progress is private to its owner and shows up in the report', async 
   assert.equal(report.results.filter(x => x.source === 'academy' && x.item_id === 'm1').length, 1);
   assert.equal((await staff('/api/portal/state/nope')).status, 404);
 });
+
+test('accountants see only refunds; customer service sees every tool; admins edit logins', async () => {
+  const owner = await login('admin', 'UnitedPorte!admin');
+  await owner('/api/portal/settings', 'PUT', { access: {} });
+  const fresh = await login('accounting', 'UnitedPorte!acct');
+  assert.ok((await owner('/api/users', 'POST', { username: 'cs', name: 'CS', password: 'Test-password-1', roles: ['service'] })).status < 300);
+  const cs = (await owner('/api/users')).data.users.find(u => u.username === 'cs');
+  assert.equal((await owner(`/api/users/${cs.id}`, 'PATCH', { username: 'staff' })).status, 400);
+  assert.equal((await owner(`/api/users/${cs.id}`, 'PATCH', { username: 'cs2', name: 'New Name', password: 'Changed-pass-1' })).status, 200);
+  await login('cs2', 'Changed-pass-1');
+  assert.equal((await fresh('/api/portal/me')).status, 200);
+});
+
+test('default access by role', async () => {
+  const { MODULES, canUse } = await import('../public/js/portal/rules.mjs');
+  const tools = role => MODULES.filter(m => canUse({ roles: [role] }, m.id)).map(m => m.id);
+  assert.deepEqual(tools('accountant'), ['refunds']);
+  for (const role of ['staff', 'service']) assert.deepEqual(tools(role), ['academy', 'sandbox', 'decks', 'refunds']);
+});

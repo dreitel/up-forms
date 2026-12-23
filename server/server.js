@@ -181,12 +181,18 @@ app.post('/api/users', manageTeam, (req, res) => {
 app.patch('/api/users/:id', manageTeam, (req, res) => {
   const u = db.prepare('SELECT * FROM users WHERE id = ?').get(Number(req.params.id));
   if (!u) return res.status(404).json({ error: 'not_found' });
-  const { name, roles, active, password } = req.body || {};
+  const { name, username, roles, active, password } = req.body || {};
+  const login = username === undefined ? null : String(username).trim();
+  if (login === '' || (name !== undefined && !String(name).trim())) return bad(res, 'invalid_user');
   const r = cleanRoles(roles);
   if (r && !r.length) return bad(res, 'invalid_user');
   if (password && String(password).length < 8) return bad(res, 'password_too_short');
   const why = rules.userChangeError(req.user, auth.publicUser(u), { roles: r, active });
   if (why) return why === 'cannot_demote_self' ? bad(res, why) : denied(res, why);
+  if (login) {
+    try { db.prepare('UPDATE users SET username = ? WHERE id = ?').run(login, u.id); }
+    catch (e) { if (/UNIQUE/.test(e.message)) return bad(res, 'username_taken'); throw e; }
+  }
   if (name) db.prepare('UPDATE users SET name = ? WHERE id = ?').run(String(name).trim(), u.id);
   if (r) db.prepare('UPDATE users SET roles = ? WHERE id = ?').run(r.join(','), u.id);
   if (typeof active === 'boolean') {

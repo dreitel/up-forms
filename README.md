@@ -6,9 +6,9 @@ One sign-in for United Porte staff: UP Academy, the 1C Training Sandbox, the 202
 
 | Role | Can do |
 |---|---|
-| Staff | Training tools, decks, send refund requests |
-| Moderator | Also: team report, add employees, reset or disable staff accounts |
-| Accountant | Also: process approved refunds |
+| Sales, Customer Service | All training tools and refund requests |
+| Moderator | All tools, team report, add Sales and Customer Service people, reset or disable them |
+| Accountant | Refunds only: send requests and process approved ones |
 | Admin / CEO | Also: approve refunds, change roles (except Admin), choose who opens each tool, add links |
 | Owner (first admin) | Also: make and remove admins. Nobody else can change this account |
 

@@ -37,8 +37,8 @@
       <td><b>${esc(u.name)}</b>${u.owner ? ` <span class="status status-approved">${esc(t('role_owner'))}</span>` : ''}</td><td>${esc(u.username)}</td>
       <td>${ROLES.map(r => `<label class="small" style="margin-right:10px;white-space:nowrap"><input type="checkbox" data-role="${r}" ${u.roles.includes(r) ? 'checked' : ''} ${can(u, { roles: toggled(u, r) }) ? '' : 'disabled'}> ${esc(t('role_' + r))}</label>`).join('')}</td>
       <td>${u.active ? `<span class="status status-processed">${esc(t('active'))}</span>` : `<span class="status status-rejected">${esc(t('disabled'))}</span>`}</td>
-      <td class="row" style="justify-content:flex-end">${can(u, {}) ? `<button class="btn btn-sm" data-act="pw">${esc(t('set_password'))}</button>` : ''}
-        ${can(u, { active: !u.active }) ? `<button class="btn btn-sm ${u.active ? 'btn-bad' : ''}" data-act="toggle">${esc(t(u.active ? 'disable' : 'enable'))}</button>` : ''}</td></tr>`).join('');
+      <td><div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${can(u, {}) ? `<button class="btn btn-sm" data-act="edit">${esc(t('p_edit'))}</button><button class="btn btn-sm" data-act="pw">${esc(t('set_password'))}</button>` : ''}
+        ${can(u, { active: !u.active }) ? `<button class="btn btn-sm ${u.active ? 'btn-bad' : ''}" data-act="toggle">${esc(t(u.active ? 'disable' : 'enable'))}</button>` : ''}</div></td></tr>`).join('');
   }
   const patch = async (id, body) => { try { await api(`/api/users/${id}`, { method: 'PATCH', body }); toast(t('toast_saved')); } catch (ex) { toast(errorText(ex.data?.error || ex.message)); } await load(); };
   document.getElementById('rows').onchange = e => {
@@ -50,6 +50,16 @@
     const b = e.target.closest('[data-act]'); if (!b) return;
     const u = users.find(x => x.id == b.closest('tr').dataset.id);
     if (b.dataset.act === 'toggle') return patch(u.id, { active: !u.active });
+    if (b.dataset.act === 'edit') {
+      await modal({ title: esc(t('p_edit_user')),
+        body: `<div class="field"><label>${esc(t('name'))}</label><input class="input" id="eu_name" value="${esc(u.name)}"></div>
+          <div class="field"><label>${esc(t('username'))}</label><input class="input" id="eu_user" autocomplete="off" value="${esc(u.username)}"></div>`,
+        actions: [{ label: t('cancel') }, { label: t('save'), cls: 'btn-primary', onClick: async m => {
+          try { await api(`/api/users/${u.id}`, { method: 'PATCH', body: { name: m.querySelector('#eu_name').value, username: m.querySelector('#eu_user').value } }); toast(t('toast_saved')); await load(); }
+          catch (ex) { toast(errorText(ex.data?.error || ex.message), 4000); return false; }
+        } }] });
+      return;
+    }
     const pw = await modal({ title: esc(t('set_password')) + ' · ' + esc(u.name),
       body: `<div class="field"><label>${esc(t('new_password'))}</label><input class="input" type="password" id="np" autocomplete="new-password"></div>`,
       actions: [{ label: t('cancel') }, { label: t('save'), cls: 'btn-primary', onClick: () => { const v = document.getElementById('np').value; if (v.length < 8) { toast(t('err_password_too_short')); return false; } pwVal = v; }, value: true }] });

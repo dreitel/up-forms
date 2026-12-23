@@ -6,7 +6,7 @@ export const DICT = {
     lang_switch: 'Русский', lang_switch_title: 'Translate to Russian',
     app_name: 'UP Forms', tagline: 'Doors | Bathroom Vanities | Kitchens | Floors',
     nav_home: 'Forms', nav_new_refund: 'New refund', nav_approvals: 'Admin approvals', nav_accounting: 'Accounting', nav_users: 'Users',
-    logout: 'Sign out', role_staff: 'Staff', role_admin: 'Admin / CEO', role_accountant: 'Accountant',
+    logout: 'Sign out', role_staff: 'Sales', role_service: 'Customer Service', role_admin: 'Admin / CEO', role_accountant: 'Accountant',
 
     // login
     login_title: 'Sign in to UP Forms', username: 'Username', password: 'Password', sign_in: 'Sign in',
@@ -121,7 +121,7 @@ export const DICT = {
     lang_switch: 'English', lang_switch_title: 'Перевести на английский',
     app_name: 'UP Forms', tagline: 'Двери | Мебель для ванной | Кухни | Полы',
     nav_home: 'Формы', nav_new_refund: 'Новый возврат', nav_approvals: 'Одобрение (админ)', nav_accounting: 'Бухгалтерия', nav_users: 'Пользователи',
-    logout: 'Выйти', role_staff: 'Сотрудник', role_admin: 'Админ / CEO', role_accountant: 'Бухгалтер',
+    logout: 'Выйти', role_staff: 'Продажи', role_service: 'Клиентский сервис', role_admin: 'Админ / CEO', role_accountant: 'Бухгалтер',
 
     login_title: 'Вход в UP Forms', username: 'Логин', password: 'Пароль', sign_in: 'Войти',
     err_invalid_credentials: 'Неверный логин или пароль.', err_too_many_attempts: 'Слишком много попыток. Повторите через 15 минут.',

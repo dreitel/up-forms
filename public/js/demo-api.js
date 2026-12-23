@@ -242,12 +242,18 @@ const routes = [
   ['PATCH', /^\/api\/users\/(\d+)$/, async ({ body, m }) => {
     const me = requireCheck(rules.canManageTeam);
     const u = state.users.find(x => x.id === Number(m[1])) || fail(404, 'not_found');
-    const { name, roles, active, password } = body || {};
+    const { name, username, roles, active, password } = body || {};
+    const login = username === undefined ? null : String(username).trim();
+    if (login === '' || (name !== undefined && !String(name).trim())) bad('invalid_user');
     const r = cleanRoles(roles);
     if (r && !r.length) bad('invalid_user');
     if (password && String(password).length < 8) bad('password_too_short');
     const why = rules.userChangeError(me, pub(u), { roles: r, active });
     if (why) fail(why === 'cannot_demote_self' ? 400 : 403, why);
+    if (login) {
+      if (state.users.some(x => x.id !== u.id && x.username.toLowerCase() === login.toLowerCase())) bad('username_taken');
+      u.username = login;
+    }
     if (name) u.name = String(name).trim();
     if (r) u.roles = r;
     if (typeof active === 'boolean') u.active = active;

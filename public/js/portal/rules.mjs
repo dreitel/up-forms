@@ -1,14 +1,18 @@
 // Portal permissions and result tracking. Used by BOTH the Node server and the
 // browser demo, so the two can never disagree about who may do what.
-export const ROLES = ['staff', 'moderator', 'accountant', 'admin'];
+// 'staff' is shown as Sales (the id is kept so existing accounts carry over).
+export const ROLES = ['staff', 'service', 'moderator', 'accountant', 'admin'];
+// Ordinary employee roles: what a moderator may create and look after.
+const PLAIN = ['staff', 'service'];
+const ALL_TOOLS = ['staff', 'service', 'moderator'];
 
 // The tools inside the portal. To add one: add a row here, its page in public/,
 // and a nav string (nav_<id>) in i18n.js. Admins then choose who sees it in Settings.
 export const MODULES = [
-  { id: 'academy', href: 'academy', icon: '🎓', roles: ['staff', 'moderator', 'accountant'] },
-  { id: 'sandbox', href: 'sandbox', icon: '🧾', roles: ['staff', 'moderator', 'accountant'] },
-  { id: 'decks', href: 'decks', icon: '📊', roles: ['staff', 'moderator', 'accountant'] },
-  { id: 'refunds', href: 'refunds', icon: '💵', roles: ['staff', 'moderator', 'accountant'] },
+  { id: 'academy', href: 'academy', icon: '🎓', roles: ALL_TOOLS },
+  { id: 'sandbox', href: 'sandbox', icon: '🧾', roles: ALL_TOOLS },
+  { id: 'decks', href: 'decks', icon: '📊', roles: ALL_TOOLS },
+  { id: 'refunds', href: 'refunds', icon: '💵', roles: [...ALL_TOOLS, 'accountant'] },
 ];
 
 const has = (u, ...r) => r.some(x => u.roles.includes(x));
@@ -40,7 +44,7 @@ export const linksFor = (u, links = []) => links.filter(l => isAdmin(u) || l.rol
  *  - Nobody but the owner can touch the owner.
  *  - Only the owner gives or removes the Admin role.
  *  - Admins manage everyone else, including moderators.
- *  - Moderators add employees and reset or disable plain staff accounts; they never change roles.
+ *  - Moderators add sales and customer service people and reset or disable them; they never change roles.
  * Returns an error code, or null when allowed. `target` is null when creating a user.
  */
 export function userChangeError(actor, target, change) {
@@ -58,8 +62,8 @@ export function userChangeError(actor, target, change) {
   if (!isAdmin(actor)) {
     if (target) {
       if (roles) return 'forbidden';
-      if (target.id !== actor.id && target.roles.some(r => r !== 'staff')) return 'forbidden';
-    } else if (!roles || roles.length !== 1 || roles[0] !== 'staff') return 'forbidden';
+      if (target.id !== actor.id && target.roles.some(r => !PLAIN.includes(r))) return 'forbidden';
+    } else if (!roles?.length || roles.some(r => !PLAIN.includes(r))) return 'forbidden';
   }
   return null;
 }

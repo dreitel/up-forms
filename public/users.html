@@ -2,30 +2,43 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Users · UP Forms · United Porte</title>
-<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css">
+<title>Users · United Porte Employee Portal</title>
+<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css"><link rel="stylesheet" href="css/portal.css">
 </head>
 <body>
 <main>
   <div class="page-head"><div><h1 data-i18n="users_title"></h1><div class="muted" data-i18n="users_sub"></div></div>
     <span class="spacer"></span><button class="btn" id="myPw" data-i18n="change_my_password"></button><button class="btn btn-primary" id="addBtn" data-i18n="add_user"></button></div>
-  <div class="card"><div class="table-wrap"><table class="list">
+  <div class="card hidden" id="teamCard"><h2 data-i18n="p_team"></h2><div class="muted small" data-i18n="p_roles_note" style="margin-bottom:10px"></div><div class="table-wrap"><table class="list">
     <thead><tr><th data-i18n="name"></th><th data-i18n="username"></th><th data-i18n="roles"></th><th data-i18n="col_status"></th><th></th></tr></thead>
     <tbody id="rows"></tbody></table></div></div>
+  <div class="card hidden" id="accessCard"><h2 data-i18n="p_access"></h2><div class="muted small" data-i18n="p_access_note" style="margin-bottom:10px"></div>
+    <div class="table-wrap"><table class="list matrix" id="matrix"></table></div></div>
+  <div class="card hidden" id="linksCard"><h2 data-i18n="p_links_title"></h2><div class="muted small" data-i18n="p_links_note" style="margin-bottom:10px"></div>
+    <div id="linkList"></div>
+    <div class="grid-2" style="margin-top:12px"><input class="input" id="lTitle"><input class="input" id="lUrl"><input class="input" id="lDesc"><div class="row" id="lRoles"></div></div>
+    <div class="row" style="margin-top:12px"><button class="btn btn-primary" id="lAdd" type="button" data-i18n="p_add_link"></button></div></div>
 </main>
 <script type="module">
-  import { boot, api, t, esc, onLang, modal, toast, errorText } from './js/core.js';
-  const me = await boot({ active: 'users', roles: 'admin' });
-  const ROLES = ['staff', 'admin', 'accountant'];
+  import { boot, api, t, esc, onLang, modal, toast, errorText, portal } from './js/core.js';
+  import { ROLES, MODULES, userChangeError } from './js/portal/rules.mjs';
+  const me = await boot({ active: 'users' });
+  const team = portal.report;               // moderators, admins and the owner
+  const $ = id => document.getElementById(id);
+  $('teamCard').classList.toggle('hidden', !team);
+  $('addBtn').classList.toggle('hidden', !team);
   let users = [];
-  async function load() { users = (await api('/api/users')).users; render(); }
+  async function load() { if (team) users = (await api('/api/users')).users; render(); }
+  // Grey out what this person isn't allowed to change (the server checks it again).
+  const can = (u, change) => !userChangeError(me, u, change);
+  const toggled = (u, r) => (u.roles.includes(r) ? u.roles.filter(x => x !== r) : [...u.roles, r]);
   function render() {
     document.getElementById('rows').innerHTML = users.map(u => `<tr data-id="${u.id}" style="cursor:default">
-      <td><b>${esc(u.name)}</b></td><td>${esc(u.username)}</td>
-      <td>${ROLES.map(r => `<label class="small" style="margin-right:10px;white-space:nowrap"><input type="checkbox" data-role="${r}" ${u.roles.includes(r) ? 'checked' : ''}> ${esc(t('role_' + r))}</label>`).join('')}</td>
+      <td><b>${esc(u.name)}</b>${u.owner ? ` <span class="status status-approved">${esc(t('role_owner'))}</span>` : ''}</td><td>${esc(u.username)}</td>
+      <td>${ROLES.map(r => `<label class="small" style="margin-right:10px;white-space:nowrap"><input type="checkbox" data-role="${r}" ${u.roles.includes(r) ? 'checked' : ''} ${can(u, { roles: toggled(u, r) }) ? '' : 'disabled'}> ${esc(t('role_' + r))}</label>`).join('')}</td>
       <td>${u.active ? `<span class="status status-processed">${esc(t('active'))}</span>` : `<span class="status status-rejected">${esc(t('disabled'))}</span>`}</td>
-      <td class="row" style="justify-content:flex-end"><button class="btn btn-sm" data-act="pw">${esc(t('set_password'))}</button>
-        <button class="btn btn-sm ${u.active ? 'btn-bad' : ''}" data-act="toggle">${esc(t(u.active ? 'disable' : 'enable'))}</button></td></tr>`).join('');
+      <td class="row" style="justify-content:flex-end">${can(u, {}) ? `<button class="btn btn-sm" data-act="pw">${esc(t('set_password'))}</button>` : ''}
+        ${can(u, { active: !u.active }) ? `<button class="btn btn-sm ${u.active ? 'btn-bad' : ''}" data-act="toggle">${esc(t(u.active ? 'disable' : 'enable'))}</button>` : ''}</td></tr>`).join('');
   }
   const patch = async (id, body) => { try { await api(`/api/users/${id}`, { method: 'PATCH', body }); toast(t('toast_saved')); } catch (ex) { toast(errorText(ex.data?.error || ex.message)); } await load(); };
   document.getElementById('rows').onchange = e => {
@@ -49,7 +62,7 @@
       body: `<div class="field"><label>${esc(t('name'))}</label><input class="input" id="nu_name"></div>
         <div class="field"><label>${esc(t('username'))}</label><input class="input" id="nu_user" autocomplete="off"></div>
         <div class="field"><label>${esc(t('password'))}</label><input class="input" id="nu_pw" type="password" autocomplete="new-password"></div>
-        <div class="field"><span class="label">${esc(t('roles'))}</span><div>${ROLES.map(r => `<label class="check"><input type="checkbox" data-nr="${r}" ${r === 'staff' ? 'checked' : ''}> ${esc(t('role_' + r))}</label>`).join('')}</div></div>`,
+        <div class="field"><span class="label">${esc(t('roles'))}</span><div>${ROLES.filter(r => can(null, { roles: [r] })).map(r => `<label class="check"><input type="checkbox" data-nr="${r}" ${r === 'staff' ? 'checked' : ''}> ${esc(t('role_' + r))}</label>`).join('')}</div></div>`,
       actions: [{ label: t('cancel') }, { label: t('save'), cls: 'btn-primary', onClick: async b => {
         body = { name: b.querySelector('#nu_name').value.trim(), username: b.querySelector('#nu_user').value.trim(), password: b.querySelector('#nu_pw').value,
           roles: [...b.querySelectorAll('[data-nr]:checked')].map(x => x.dataset.nr) };
@@ -66,7 +79,39 @@
         catch (ex) { toast(errorText(ex.data?.error || ex.message), 4000); return false; }
       } }] });
   };
-  onLang(render); load();
+  // ----- permissions and links (admins and owner) -----
+  let settings = null;
+  const LINK_ROLES = ROLES.filter(r => r !== 'admin');
+  function renderSettings() {
+    $('lTitle').placeholder = t('p_link_name'); $('lUrl').placeholder = t('p_link_url'); $('lDesc').placeholder = t('p_link_desc');
+    $('lRoles').innerHTML = LINK_ROLES.map(r => `<label class="small"><input type="checkbox" value="${r}" checked> ${esc(t('role_' + r))}</label>`).join('');
+    if (!settings) return;
+    $('matrix').innerHTML = `<thead><tr><th>${esc(t('p_tool_col'))}</th>${LINK_ROLES.map(r => `<th>${esc(t('role_' + r))}</th>`).join('')}</tr></thead><tbody>` +
+      MODULES.map(m => `<tr><td><b>${esc(t('nav_' + m.id))}</b></td>${LINK_ROLES.map(r => `<td><input type="checkbox" data-m="${m.id}" data-r="${r}" aria-label="${esc(t('nav_' + m.id) + ' ' + t('role_' + r))}" ${settings.access[m.id].includes(r) ? 'checked' : ''}></td>`).join('')}</tr>`).join('') + '</tbody>';
+    $('linkList').innerHTML = settings.links.map(l => `<div class="row" style="margin-bottom:6px"><b>${esc(l.title)}</b><span class="small muted">${esc(l.url)}</span><span class="spacer"></span><button class="btn btn-sm" type="button" data-rm="${esc(l.id)}">${esc(t('p_remove'))}</button></div>`).join('');
+  }
+  async function saveSettings(body) {
+    try { settings = await api('/api/portal/settings', { method: 'PUT', body }); toast(t('toast_saved')); }
+    catch (ex) { toast(errorText(ex.data?.error || ex.message), 4000); }
+    renderSettings();
+  }
+  if (portal.admin) {
+    $('accessCard').classList.remove('hidden'); $('linksCard').classList.remove('hidden');
+    settings = await api('/api/portal/settings');
+    renderSettings();
+    $('matrix').onchange = () => {
+      const access = Object.fromEntries(MODULES.map(m => [m.id, [...$('matrix').querySelectorAll(`[data-m="${m.id}"]:checked`)].map(x => x.dataset.r)]));
+      saveSettings({ access });
+    };
+    $('linkList').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) saveSettings({ links: settings.links.filter(l => l.id !== b.dataset.rm) }); };
+    $('lAdd').onclick = async () => {
+      const link = { title: $('lTitle').value.trim(), url: $('lUrl').value.trim(), desc: $('lDesc').value.trim(), roles: [...$('lRoles').querySelectorAll(':checked')].map(x => x.value) };
+      if (!link.title || !/^https:\/\//i.test(link.url)) return toast(t('p_bad_link'), 4000);
+      await saveSettings({ links: [...settings.links, link] });
+      ['lTitle', 'lUrl', 'lDesc'].forEach(i => { $(i).value = ''; });
+    };
+  }
+  onLang(() => { render(); renderSettings(); }); load();
 </script>
 </body>
 </html>

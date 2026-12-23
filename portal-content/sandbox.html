@@ -1,0 +1,591 @@
+<!DOCTYPE html><meta charset="utf-8"><script src="../js/portal/shim.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>1C Training Sandbox</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#fff;color:#333;font:13px/1.35 Arial,Helvetica,sans-serif;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+button,input,select,textarea{font:inherit;color:#333}
+button{cursor:pointer}
+.sp{flex:1}
+#wrap{flex:1;display:flex;min-height:0;position:relative}
+#app{flex:1;min-width:0;display:flex;flex-direction:column}
+#title{display:flex;align-items:center;gap:14px;height:24px;background:#eff3f5;border-bottom:1px solid #ccd2d6;padding:0 8px;font-size:11.5px;white-space:nowrap;overflow:hidden}
+.c1{color:#d5151d;font-weight:900;font-size:15px;letter-spacing:-1px}
+#tabs{display:flex;height:24px;background:#eff3f5;border-bottom:1px solid #c3c9ce;font-size:11.5px;overflow:hidden}
+#tabs div{display:flex;gap:7px;align-items:center;padding:0 9px;border-right:1px solid #c3c9ce;cursor:pointer;white-space:nowrap}
+#tabs div.on{background:#fff;box-shadow:inset 0 -2px 0 #1c9ad6}
+#mid{flex:1;display:flex;min-height:0;position:relative}
+#nav{width:150px;flex:none;background:#eff3f5;border-right:1px solid #ccd2d6}
+#nav div{display:flex;gap:9px;align-items:center;padding:10px 12px;cursor:pointer;font-size:11.5px}
+#nav div:hover{background:#fff}
+#nav i{font-style:normal;width:14px;text-align:center}
+#pg{flex:1;min-width:0;overflow:auto;padding:5px 9px 70px}
+#menu{position:absolute;left:150px;top:0;right:0;bottom:0;background:#fff;border:1px solid #bbb;z-index:8;padding:40px 16px;display:flex;gap:60px;flex-wrap:wrap;align-content:flex-start}
+#menu h3{color:#1c87c9;font-weight:normal;margin:0 0 10px;font-size:13px}
+#menu a{display:block;padding:4px 12px;cursor:pointer;font-size:12px}
+#menu a:hover{text-decoration:underline}
+.h{display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-size:17px}
+.h .ar{border:1px solid #c5c5c5;border-radius:3px;font-size:12px;padding:1px 8px;color:#777;background:#fff}
+.h .x{margin-left:auto;cursor:pointer;color:#666;font-size:18px}
+.star{color:#e8b400}
+.b{background:linear-gradient(#fff,#f3f3f3);border:1px solid #bdbdbd;border-radius:3px;height:23px;padding:0 9px;white-space:nowrap;font-size:11.5px;box-shadow:0 1px 1px #0000000d}
+.b:hover{background:#f7f7f7;border-color:#999}
+.b.y{background:linear-gradient(#f9d27a,#efb94a);border-color:#c99a35;font-weight:bold}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:5px 0;position:relative}
+.drop{position:absolute;background:#fff;border:1px solid #aaa;box-shadow:0 3px 10px #0003;z-index:9;min-width:190px;padding:3px 0;font-size:11.5px}
+.drop a{display:block;padding:5px 14px;cursor:pointer;white-space:nowrap}
+.drop a:hover{background:#fff1b8}
+input[type=text],input[type=number],select,textarea{height:19px;border:1px solid #b9b9b9;border-radius:2px;background:#fff;padding:0 4px;font-size:11.5px}
+textarea{height:36px;width:100%}
+input.req,select.req{border-bottom:1px dashed #d22}
+input[readonly],input:disabled,select:disabled{color:#888;background:#fdfdfd}
+.lk{display:inline-flex}
+.lk span{border:1px solid #b9b9b9;border-left:0;padding:0 4px;height:19px;cursor:pointer;font-size:11px;color:#555}
+table.g{border-collapse:collapse;font-size:11.5px;width:100%;white-space:nowrap}
+table.g th{background:#f2f2f2;border:1px solid #d2d2d2;font-weight:normal;text-align:left;padding:4px 6px}
+table.g td{border-right:1px solid #e3e3e3;border-bottom:1px solid #efefef;padding:3px 6px;height:21px}
+table.g tr:nth-child(even) td{background:#fafafa}
+table.g tr.sel td{background:#fdf0d5}
+table.g tr.paid td{color:#b08585}
+table.g td.n{text-align:right}
+table.g td.ed{cursor:text}
+table.g td input{width:80px;text-align:right}
+.box{border:1px solid #c8c8c8;overflow:auto;min-height:190px;max-height:46vh}
+.dt{display:flex;gap:0;margin-top:6px}
+.dt div{border:1px solid #c5c5c5;border-bottom:0;background:#eee;padding:3px 9px;font-size:11.5px;cursor:pointer;margin-right:-1px}
+.dt div.on{background:#fff;position:relative;top:1px}
+.pane{border:1px solid #c5c5c5;padding:7px 8px;min-width:720px}
+.r{display:flex;align-items:center;gap:7px;margin:5px 0;font-size:11.5px}
+.r>label:first-child{width:108px;flex:none;color:#444}
+.link{color:#1462b5;text-decoration:underline;cursor:pointer;font-size:11.5px}
+.red{color:#c22}
+.sug{margin-left:115px;border:1px solid #aaa;width:320px;box-shadow:0 3px 8px #0002}
+.sug a{display:block;padding:3px 8px;cursor:pointer}
+.sug a:hover{background:#fff1b8}
+.foot{display:flex;gap:14px;align-items:center;justify-content:flex-end;background:#f3f3f3;border:1px solid #ddd;padding:4px 8px;margin-top:6px;font-size:11.5px;flex-wrap:wrap}
+.foot b{font-size:14px}
+#modal{position:fixed;inset:0;background:#0004;z-index:30;display:flex;align-items:flex-start;justify-content:center;padding:6vh 10px;overflow:auto}
+[hidden]{display:none!important}
+.md{background:#fff;border:1px solid #999;box-shadow:0 8px 30px #0006;width:min(470px,100%)}
+.md.w{width:min(1060px,100%)}
+.md .mt{display:flex;justify-content:space-between;padding:8px 12px;font-size:15px}
+.md .mb{padding:4px 12px 10px;overflow:auto}
+.md .mf{display:flex;gap:7px;justify-content:center;padding:6px 12px 14px;flex-wrap:wrap}
+#hint{position:absolute;left:160px;bottom:8px;max-width:520px;background:#e8f0ff;border:1px solid #7ea2dd;border-radius:5px;padding:8px 11px;font-size:12.5px;z-index:7;box-shadow:0 3px 12px #0003}
+@media(max-width:900px){#hint{left:52px;right:8px}}
+.gi{display:grid;grid-template-columns:18px 1fr;gap:6px;padding:4px 0;border-bottom:1px solid #eee}
+.ok{color:#178a3f}.bad{color:#c22}
+table.rep{border-collapse:collapse;font-size:11px;white-space:nowrap}
+table.rep td,table.rep th{border:1px solid #cfc8a8;padding:1px 6px;text-align:left;font-weight:normal}
+table.rep th,table.rep tr.grp td{background:#f4efd8}
+table.rep td.n{text-align:right;min-width:64px}
+.inv{font-size:12px;border:1px solid #bbb;padding:16px}
+.inv table{width:100%;border-collapse:collapse;margin-top:8px}
+.inv td,.inv th{border-bottom:1px solid #ddd;padding:3px 5px;text-align:left}
+#br{display:flex;gap:3px;background:#dee3ea;padding:6px 8px 0;overflow-x:auto;flex:none}
+#br button{border:0;border-radius:8px 8px 0 0;background:#c9d0da;padding:7px 16px;white-space:nowrap;font-size:12.5px}
+#br button.on{background:#fff;font-weight:bold}
+.view{flex:1;overflow:auto;min-width:0}
+/* website */
+#web{font-family:'Archivo Narrow','Roboto Condensed','Arial Narrow',Arial,sans-serif;font-size:14px;color:#1b1b1b}
+.wh{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#0e1822;color:#fff;padding:10px 20px}
+.logo{display:flex;gap:8px;align-items:center;cursor:pointer}.logo b{font-size:19px}.logo small{display:block;font-size:8px;letter-spacing:.25em;color:#bbb}
+.dots{width:30px;height:30px;background:radial-gradient(circle,#fff 40%,transparent 45%) 0 0/6px 6px}
+.or{background:#f98f36;color:#fff;border:0;border-radius:3px;padding:8px 16px;font-weight:bold}
+.wh input{flex:1;min-width:150px;height:34px;border:0;border-radius:3px;padding:0 12px}
+.wn{display:flex;flex-wrap:wrap;gap:20px;background:#2a2a2a;color:#fff;padding:9px 22px;font-size:12.5px;font-weight:bold}
+.wn span{cursor:pointer}.wn .trk{background:#0d9b4a;border-radius:3px;padding:1px 10px}
+.wb{padding:14px 22px 40px}
+.crumb{color:#777;font-size:12px;margin-bottom:12px}.crumb span{cursor:pointer}
+.home{display:grid;grid-template-columns:190px 1fr;gap:18px}
+.side div{padding:7px 4px;cursor:pointer;display:flex;justify-content:space-between}
+.ban{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}
+.ban div{border-radius:5px;min-height:270px;padding:16px 10px;text-align:center;color:#fff;font-size:22px;font-weight:bold;display:flex;flex-direction:column;justify-content:space-between;align-items:center;cursor:pointer}
+.ban em{background:#fff;color:#111;font-style:normal;font-size:13px;padding:5px 18px;border-radius:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));border-top:1px solid #e4e4e4;border-left:1px solid #e4e4e4}
+.card{border-right:1px solid #e4e4e4;border-bottom:1px solid #e4e4e4;padding:10px;cursor:pointer;text-align:center}
+.tag{display:inline-block;background:#111;color:#fff;font-size:11px;padding:2px 7px;border-radius:2px}
+.prod{display:grid;grid-template-columns:minmax(200px,1fr) minmax(280px,440px);gap:24px}
+.shot{border:1px solid #e4e4e4;display:flex;justify-content:center;align-items:flex-start;padding:20px}
+.price{font-size:40px;font-weight:bold}
+.ch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.ch button{border:1px solid #bbb;background:#fff;border-radius:3px;padding:5px 11px}.ch button.on{background:#111;color:#fff;border-color:#111}
+.inc{border:1px solid #2f7fd8;border-radius:4px;padding:8px 10px;margin:8px 0}.inc div{display:flex;justify-content:space-between;gap:10px}
+.wt{border-collapse:collapse}.wt td,.wt th{border:1px solid #ddd;padding:5px 12px;text-align:right}
+@media(max-width:700px){.home,.prod{grid-template-columns:1fr}}
+/* mail */
+#mail{font-family:Roboto,Arial,sans-serif;background:#f6f8fc;font-size:13.5px}
+.mh{display:flex;gap:18px;align-items:center;padding:10px 16px}.mh b{font-size:21px;font-weight:normal;color:#5f6368}
+.mh input{flex:1;max-width:620px;height:40px;border:0;border-radius:20px;background:#eaf1fb;padding:0 18px}
+.ml{display:flex;gap:10px;padding:0 10px 30px 0}
+.ml nav{width:180px;flex:none;padding-left:8px}.ml nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 16px;border-radius:0 16px 16px 0}
+.ml nav .cmp{background:#c2e7ff;border-radius:16px;padding:14px 18px;width:auto;margin:0 0 12px}.ml nav .on{background:#d3e3fd;font-weight:bold}
+.mm{flex:1;min-width:0;background:#fff;border-radius:16px;padding:6px 0;min-height:420px}
+.row{display:grid;grid-template-columns:24px minmax(90px,180px) minmax(0,1fr) 70px;gap:10px;padding:9px 16px;border-bottom:1px solid #eee;cursor:pointer;white-space:nowrap}
+.row span{overflow:hidden;text-overflow:ellipsis}.row.un{font-weight:bold}
+.msg{padding:6px 26px}.msg pre{white-space:pre-wrap;font:14px/1.6 Roboto,Arial,sans-serif;margin:10px 0 18px}
+.rep{border:1px solid #dadce0;border-radius:14px;padding:12px 16px;margin-top:12px;box-shadow:0 1px 4px #0001}
+.rep select{height:28px;max-width:100%}
+.send{background:#0b57d0;color:#fff;border:0;border-radius:18px;padding:8px 22px}
+@media(max-width:700px){.ml nav{display:none}.ml{padding:0 6px}}
+/* trainer */
+#train{background:#f4f6fa;padding:18px;font-size:13.5px}
+.tc{background:#fff;border:1px solid #d8deea;border-radius:6px;padding:12px 16px;max-width:760px;margin:0 auto 12px}
+.tc button{border:1px solid #b8c2d6;background:#fff;border-radius:4px;padding:6px 14px;margin:0 4px 4px 0}.tc button.on{background:#23395d;color:#fff}
+.tc input{width:80px;height:28px}
+@media(max-width:900px){#nav{width:44px}#nav span{display:none}#menu{left:44px}}
+#br .br-r{margin-left:auto;display:flex;gap:4px;align-items:center;padding-bottom:4px;white-space:nowrap}
+#br .br-r button,#br .br-r select{border-radius:5px;background:#fff;border:1px solid #aab3c2;padding:4px 10px;font-size:12px}
+#br .br-r .go{background:#178a3f;border-color:#178a3f;color:#fff;font-weight:bold}
+#br button.on2{background:#eef2f8;font-weight:bold}
+#div{width:7px;flex:none;background:#b8c2d6;cursor:col-resize;touch-action:none;order:1}
+.split #nav{width:44px}.split #nav span{display:none}.split #menu{left:44px}.split #hint{left:52px;right:8px}
+.split .ml nav{display:none}.split .ml{padding:0 6px}.split .home,.split .prod{grid-template-columns:1fr}
+.split .row{grid-template-columns:18px minmax(60px,110px) minmax(0,1fr) auto}.split .msg{padding:6px 12px}.split .shot svg{height:260px}
+.badge{border-radius:9px;padding:1px 8px;color:#fff;font-size:11.5px;font-weight:bold;background:#178a3f}.badge.mid{background:#b87400}.badge.low{background:#c22}
+@media(max-width:800px){#wrap.split{flex-direction:column}#div{width:auto;height:7px;cursor:row-resize}}
+#br .br-r select{padding:3px 4px;height:28px;line-height:normal}
+@media(max-width:800px){#br{flex-wrap:wrap;height:auto}#br .br-r{width:100%;justify-content:flex-end}}
+</style>
+<div id="br"></div>
+<div id="wrap"><div id="app">
+<div id="title"></div><div id="tabs"></div>
+<div id="mid"><div id="nav"></div><div id="pg"></div><div id="menu" hidden></div><div id="hint" hidden></div></div>
+</div><div id="web" class="view" hidden></div><div id="mail" class="view" hidden></div><div id="train" class="view" hidden></div><div id="div" hidden></div></div>
+<div id="modal" hidden></div>
+<script>
+const FR=['','1/8','1/4','3/8','1/2','5/8','3/4','7/8'];
+const inch=n=>{const w=Math.floor(n+1e-9),f=Math.round((n-w)*8);return f?w+' '+FR[f]:''+w};
+const r2=n=>Math.round(n*100)/100;
+const money=n=>r2(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const MKT=[{id:'qh',name:'Quillhaven Market',pre:'QH-'},{id:'lf',name:'Lanternfold Home',pre:'LF'},{id:'cp',name:'Copperpine Direct',pre:'CP-'},{id:'mb',name:'Mossbridge Supply',pre:'MB'}];
+const ZA=['NY','NJ','CT'],ZB=['IL','OH','PA','MI','IN','FL'];
+const zone=s=>ZA.includes(s)?'A':ZB.includes(s)?'B':'C';
+const RATES={single:{A:[99,199,249],B:[99,189,249],C:[169,260,330]},double:{A:[199,299,399],B:[199,299,399],C:[260,400,500]}};
+const part=(k,z,n)=>!n?0:n<=3?RATES[k][z][n-1]:RATES[k][z][2]+(n-3)*(k==='single'?50:100);
+const TAX={NJ:6.625,NY:8.875,PA:6,CA:7.25,FL:6,IL:6.25,TX:6.25,AZ:5.6};
+const CUTS=[['B1','Cut height, bottom only','B'],['B2','Cut height, top and bottom','B'],['B3','Cut height, top only','B'],['B5','Cut width, one side','B'],['B6','Cut width, both sides','B'],
+['C2','Cut Euro handle / magnetic lock, passage','C'],['C3','Cut Euro handle / magnetic lock, privacy or entry','C'],['C17','Cut Magic','C'],['C20','Cut Rectangular Pull','C'],['MS','Cut Striker for Magnetic lock','C'],['SF','Cut Striker in frame','C'],['FB','Cut flush bolt','C'],
+['ZRFS','Swing: right front (handle side)','Swing'],['ZLFS','Swing: left front (handle side)','Swing']];
+const M={
+L3388:{n:'3388',name:'Louver 3388',type:'Barn Door',kind:'barn',slabs:1,colors:['Primed'],w:[24,28,30,32,36,42],h:[80,84,96],price:(w,h)=>447+(h==84?60:h==96?233:0)+(w>=42?120:0),rails:{Black:0,Silver:60,Gold:90,White:100}},
+S6933:{n:'6933',name:'Sete 6933',type:'Double Swing Door',kind:'swing',slabs:2,colors:['Nebraska Grey','Arctic White'],w:[36,48,60],h:[80,84,96],price:(w,h)=>1050+(h==84?60:h==96?184:0)+(w>=48?88:0)+(w>=60?100:0)},
+B0111:{n:'0111',name:'Basic 0111',type:'Hidden Barn Door',kind:'hidden',slabs:1,hidden:true,colors:['Arctic White','Grey Oak'],w:[28,30,32,36,42],h:[80,84,96],price:(w,h)=>({28:560,30:570,32:580,36:605,42:631}[w])+(h==80?-20:h==96?60:0)},
+P0010:{n:'0010',name:'Planum 0010',type:'Swing Door',kind:'swing',slabs:1,colors:['White Silk','Grey Oak'],w:[18,24,28,30,32,36,42],h:[80,84,96],price:(w,h)=>(w>=42?{80:759,84:787,96:978}:{80:673,84:709,96:836})[h]},
+P0020:{n:'0020',name:'Planum 0020',type:'Swing Door',kind:'swing',slabs:1,colors:['Grey Oak','White Silk'],w:[24,28,30,32,36,42],h:[80,84,96],price:(w,h)=>(w>=42?{80:726,84:754,96:945}:{80:640,84:676,96:803})[h]},
+L1299:{n:'1299',name:'Lucia 1299',type:'Closet Bypass Door',kind:'bypass',slabs:2,middle:true,colors:['White Silk','Black Matte'],w:[48,60,72,84],h:[80,84,96],price:(w,h)=>1126+(h==84?60:h==96?190:0)+({48:-150,60:-80,72:0,84:90}[w])}};
+const CC={'Primed':'GRN','Nebraska Grey':'NBG','Arctic White':'ARW','Grey Oak':'GRO','White Silk':'WS','Black Matte':'BLK'};
+const MM={18:457,24:610,28:711,30:762,32:813,36:914,42:1067,48:1219,60:1524,72:1829,84:2134,80:2032,96:2438};
+const pw=(m,w)=>m.slabs===2?w/2:w;
+const sku=(id,color,w,h)=>`D${M[id].n}${CC[color]}.N ${MM[pw(M[id],w)]}-${MM[h]}`;
+const skuName=(id,color,w,h)=>`Interior Door ${M[id].n}, ${color}, ${pw(M[id],w)}x${h} (${MM[pw(M[id],w)]}x${MM[h]})`;
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const norm=s=>(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const digits=s=>(s||'').replace(/\D/g,'');
+const EXIST=[{name:'Corwin Ashby',phone:'+17245550177',street:'9 Orchard Ln',city:'Oakdale',state:'PA',zip:'15071'},{name:'Juniper Vale',phone:'+13105550142',street:'55 Palm Ct',city:'Los Angeles',state:'CA',zip:'90012'},{name:'Rowan Pike',phone:'+12015550163',street:'210 Broad St',city:'Bayonne',state:'NJ',zip:'07002'}];
+const NAMES=['Harper Quill','Milo Brandt','Talia Fenwick','Dorian Mabry','Selby Crane','Ines Harlow','Bram Ellery','Nola Winslow','Casper Lind','Wren Delaney'];
+const ADDR=[['1127 N Willow Ave','Clovis','CA','93619'],['72 Maple Ridge Dr','Oakdale','PA','15071'],['33 Garden Ter','Jersey City','NJ','07305'],['418 E 77th St','New York','NY','10075'],['6120 Bellaire Blvd','Houston','TX','77081'],['845 W Lawrence Ave','Chicago','IL','60640'],['2290 NW 7th St','Miami','FL','33125']];
+const SHORT={beginner:.1,intermediate:.35,expert:.65};
+const mdy=d=>`${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}/${d.getFullYear()}`;
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return mdy(d)};
+
+function lineText(l){const m=M[l.model],q=l.qty,x=l.miss||{},wd=inch(l.w)+'"',ht=inch(l.h)+'"',sz=x.height?`${wd} wide`:`${wd} x ${ht}`,custom=!m.w.includes(l.w)||!m.h.includes(l.h),col=x.color?'':' '+l.color,later=x.color?' (in the color the customer picked)':'';
+ if(m.kind==='barn')return `${q} x ${m.name}${col} barn door, ${sz}${l.rail?', '+l.rail.toLowerCase()+' rail':''}${later}`;
+ if(m.kind==='hidden')return `${q} x "invisible" wall slider, flush with the wall, no hardware showing (${m.name}${col}), ${sz}${l.side?`, pull on the ${l.side==='ZRFS'?'right':'left'} as you face it`:''}${later}`;
+ if(m.kind==='bypass')return `${q} x ${m.name}${col} double bypass closet door, ${wd} opening${x.height?'':`, ${custom?'cut down to ':''}${ht} tall`}, ${x.soft?'customer has not decided on soft close':'with soft close'}${later}`;
+ if(m.slabs===2)return `${q} x ${m.name}${col} double swing door, ${sz}${later}`;
+ return `${q} x ${m.name}${col} swing door, ${custom?'needs to be ':''}${sz}${l.pre?`, pre-cut for euro handle${x.func?'':l.func==='C3'?' (privacy)':' (passage)'}`:''}${later}`}
+
+function expected(o){const sets=[];let goods=0,singles=0,doubles=0;
+ for(const l of o.lines){const m=M[l.model],w=m.w.find(x=>x>=l.w-1e-9),h=m.h.find(x=>x>=l.h-1e-9),rail=m.rails?l.rail||'Black':'';
+  const price=m.price(w,h)+(m.rails?m.rails[rail]:0),cuts=[],addons=[],s=m.slabs;
+  const cw=l.w!==w,ch=l.h!==h;
+  if(m.hidden){for(const c of [l.side||l.ans,'C17','C20'])cuts.push({code:c,qty:l.qty,kind:'hidden',total:0})}
+  else{const n=cw+ch;if(n){const t=80*s*l.qty/n;if(ch)cuts.push({code:m.middle?'B2':'B1',qty:s*l.qty,kind:'custom',total:t,to:{h:l.h}});if(cw)cuts.push({code:m.middle?'B6':'B5',qty:s*l.qty,kind:'custom',total:t,to:{w:l.w}})}
+   if(l.pre)cuts.push({code:l.func||'C2',qty:s*l.qty,kind:'pre',total:50*s*l.qty});
+   if(m.type==='Double Swing Door')for(const c of ['MS','FB'])cuts.push({code:c,qty:l.qty,kind:'double',total:0});
+   if(m.kind==='bypass'&&l.soft!==false)addons.push({id:'soft',qty:2*l.qty,price:100})}
+  goods+=l.qty*price+cuts.reduce((a,c)=>a+c.total,0)+addons.reduce((a,x)=>a+x.qty*x.price,0);
+  s===1?singles+=l.qty:doubles+=l.qty;
+  sets.push({key:`${l.model}|${l.color}|${w}|${h}|${rail}`,desc:`${l.qty} × ${m.name} ${l.color} ${w}x${h}${rail?' ('+rail+' rail)':''}`,id:l.model,color:l.color,w,h,rail,qty:l.qty,price,cuts,addons,sku:sku(l.model,l.color,w,h),need:l.qty*s})}
+ const st=o.cust.state,ship=part('single',zone(st),singles)+part('double',zone(st),doubles),disc=r2(goods*.4),tax=r2((goods-disc+ship)*(TAX[st]||0)/100);
+ return {incoming:o.mkt.pre+o.no,sets,goods:r2(goods),disc,ship,singles,doubles,tax,total:r2(goods-disc+ship+tax)}}
+
+const fmtPhone=p=>p.slice(2).replace(/(\d{3})(\d{3})(\d{4})/,'($1) $2-$3');
+const QS={color:'What color?',height:'What height?',side:'Which side is the handle on?',func:'Passage or privacy handle?',soft:'Do you want soft close?',rail:'What color should the barn rail be?',phone:"What is the customer's phone number?",addr:'What is the full delivery address?',email:"What is the customer's email?"};
+const PERDOOR=['color','height','side','func','soft','rail'];
+const gapKey=g=>g.i===undefined?g.q:g.q+':'+g.i;
+function answerFor(o,q,i){const g=o.gaps.find(g=>g.q===q&&g.i===i),l=o.lines[i],c=o.cust;
+ if(q==='email')return 'We only need the phone number.';
+ if(q==='rail')return 'Black is standard. Use it unless the order says another color.';
+ if(!g)return 'That is already in the order. Please check it again.';
+ if(q==='color')return `${l.color}, please.`;
+ if(q==='height')return `${inch(l.h)}" tall.`;
+ if(q==='side')return `Pull on the ${(l.side||l.ans)==='ZLFS'?'left':'right'} as you face it.`;
+ if(q==='func')return l.func==='C3'?'Privacy, it is for a bathroom.':'Passage, no lock.';
+ if(q==='soft')return l.soft?'Yes, add soft close.':'No soft close.';
+ if(q==='phone')return fmtPhone(c.phone);
+ return `${c.street}, ${c.city}, ${c.state} ${c.zip}`}
+
+function makeOrder(level,seed){const r=rng(seed),pick=a=>a[Math.floor(r()*a.length)],int=(a,b)=>a+Math.floor(r()*(b-a+1));
+ const mkt=pick(MKT),no=int(1500,1899);let cust;
+ if(level==='expert'||r()<.25){cust={...(level==='expert'?EXIST[0]:pick(EXIST)),old:true}}
+ else{const a=pick(ADDR);cust={name:pick(NAMES),street:a[0],city:a[1],state:a[2],zip:a[3],old:false,phone:'+1'+int(201,989)+'555'+String(int(100,199)).padStart(4,'0')}}
+ const L=(model,color,w,h,qty,x)=>({model,color,w,h,qty,...x});let lines;
+ if(level==='beginner')lines=r()<.5?[L('L3388','Primed',pick([30,32,36,42]),pick([80,84,96]),1)]:[L('P0010',pick(M.P0010.colors),pick([24,28,30,32,36]),pick([80,84]),1)];
+ else if(level==='intermediate'){const t=int(1,3);lines=t===1?[L('S6933','Nebraska Grey',36,96,int(2,3)),L('S6933','Nebraska Grey',48,96,1)]:t===2?[L('P0010','White Silk',30,80,2),L('P0010','White Silk',36,80,2),L('L3388','Primed',36,84,1,{rail:'Gold'})]:[L('L1299','White Silk',72,80,1),L('P0010','Grey Oak',32,80,2),L('L3388','Primed',30,80,1,{rail:'Silver'})]}
+ else lines=r()<.5?[L('S6933','Nebraska Grey',36,96,2),L('B0111','Arctic White',42,84,1,{side:'ZRFS'}),L('B0111','Arctic White',36,80,1,{ans:'ZLFS'}),L('L1299','White Silk',72,77.625,1),L('P0010','White Silk',33,80,1,{pre:true})]
+  :[L('S6933','Arctic White',48,96,1),L('B0111','Grey Oak',30,80,1,{side:'ZLFS'}),L('B0111','Grey Oak',32,84,2,{ans:'ZRFS'}),L('L3388','Primed',36,80,2,{rail:'Silver'}),L('L1299','Black Matte',60,79.5,1),L('P0020','Grey Oak',36,79,1,{pre:true})];
+ const gaps=[];lines.forEach((l,i)=>{if(M[l.model].hidden&&!l.side)gaps.push({q:'side',i})});
+ const want=level==='beginner'?(r()<.5?1:0):level==='intermediate'?1+(r()<.5?1:0):2+(r()<.5?1:0),pool=[];
+ lines.forEach((l,i)=>{const m=M[l.model],std=m.w.includes(l.w)&&m.h.includes(l.h);if(m.colors.length>1)pool.push({q:'color',i});if(std)pool.push({q:'height',i});if(m.kind==='bypass')pool.push({q:'soft',i},{q:'soft',i});if(l.pre)pool.push({q:'func',i},{q:'func',i});if(m.hidden&&l.side)pool.push({q:'side',i})});
+ if(!cust.old)pool.push({q:'phone'},{q:'phone'});pool.push({q:'addr'},{q:'addr'});
+ let extra=0;while(extra<want&&pool.length){const g=pool.splice(int(0,pool.length-1),1)[0];if(gaps.some(x=>x.q===g.q&&x.i===g.i)||g.i!==undefined&&gaps.some(x=>x.i===g.i))continue;gaps.push(g);extra++}
+ for(const g of gaps){if(g.i===undefined)continue;const l=lines[g.i];
+  if(g.q==='side'){if(l.side){l.ans=l.side;delete l.side}continue}
+  l.miss={[g.q]:true};if(g.q==='soft')l.soft=r()<.5;if(g.q==='func')l.func=r()<.5?'C2':'C3'}
+ const o={level,seed,mkt,no,cust,lines,gaps};o.exp=expected(o);
+ o.short=null;if(r()<SHORT[level]){const s=pick(o.exp.sets);o.short={sku:s.sku,need:s.need,have:int(0,s.need-1),inc:int(6,24),eta:addDays(int(12,35))}}
+ o.body=`Hello,\n\nNew order from ${mkt.name}. Our order number is ${no}.\n\n${lines.map((l,i)=>`${i+1}. ${lineText(l)}`).join('\n')}\n\nCustomer: ${cust.name}\nPhone: ${gaps.some(g=>g.q==='phone')?'':fmtPhone(cust.phone)}\nDeliver to: ${gaps.some(g=>g.q==='addr')?cust.city+', '+cust.state:`${cust.street}, ${cust.city}, ${cust.state} ${cust.zip}`}\n\nPlease confirm, and tell us if anything is not in stock.\n\nOrders team\n${mkt.name}`;
+ return o}
+
+function stockRow(o,code){const h=hash(code);const short=o.short&&o.short.sku===code?o.short:null;
+ if(short){const res=2+h%3;return {stock:short.have+res,out:0,res,avail:short.have,inc:short.inc,outc:0,eta:short.eta}}
+ const stock=12+h%40,out=h%3===0?h%3+1:0,res=h%5===0?2:0;return {stock,out,res,avail:stock-out-res,inc:h%4===0?12:0,outc:0,eta:h%4===0?addDays(20+h%9):''}}
+
+function totals(d){let goods=0,disc=0,ship=0;for(const x of d.rows){const a=x.qty*x.price,q=a*(x.pct||0)/100;if(x.role==='ship')ship+=a-q;else{goods+=a;disc+=q}}
+ const m=(d.address||'').match(/\b([A-Z]{2})[, ]+\d{5}/),st=m?m[1]:'',tax=(goods-disc+ship)*(TAX[st]||0)/100;return {goods:r2(goods),disc:r2(disc),ship:r2(ship),tax:r2(tax),total:r2(goods-disc+ship+tax),st}}
+
+function grade(d,o,ctx){const E=o.exp,it=[];const add=(label,pts,ok,msg,hint)=>it.push({label,pts,ok:!!ok,msg,hint:hint||msg});
+ const sets=Object.values(d.sets),rows=d.rows,key=s=>`${s.id}|${s.color}|${s.w}|${s.h}|${s.rail}`,find=e=>sets.find(s=>key(s)===e.key);
+ const miss=E.sets.filter(e=>!find(e)),extra=sets.filter(s=>!E.sets.some(e=>e.key===key(s))),none=miss.length?'Add the doors first.':'';
+ const c=o.cust;
+ for(const g of o.gaps){const where=g.i===undefined?'':` (door ${g.i+1})`;add(`Asked: ${QS[g.q]}${where}`,4,ctx.asked.has(gapKey(g)),`The order did not say. Reply in Porte Mail and ask "${QS[g.q]}"${where}. Do not guess.`)}
+ add('No unnecessary questions',3,!ctx.wasted,'You asked for something the order already gave, or that we never ask (customer email, barn rail color).');
+ add('Marketplace',5,d.mkt===o.mkt.id,`Choose ${o.mkt.name}: it sent the order.`);
+ add('Incoming number',6,d.incoming.trim()===E.incoming,`Type order number ${o.no} in Incoming number on the Main tab. The prefix is added for you.`);
+ const cr=ctx.created.find(x=>norm(x.name)===norm(c.name));
+ add('Customer record',6,norm(d.customer)===norm(c.name)&&(c.old?!cr:!!cr),c.old?'This customer already exists. Pick them from the list; do not create a duplicate.':'Type the customer name in Customer, click (create item) and fill the form.');
+ if(!c.old)add('Phone with +1, Shipping address ticked',5,cr&&cr.phone.startsWith('+1')&&digits(cr.phone)===digits(c.phone)&&cr.ship,'In the customer form enter the phone as +1 and the number, and tick Shipping address.');
+ add("Sale's schema",5,d.schema==='2',"Delivered orders use \"2. Hook / Our delivery\".");
+ const a=norm(d.address);add('Delivery address',5,a.includes(norm(c.street))&&a.includes(c.zip)&&a.includes(c.state.toLowerCase()),`Enter ${c.street}, ${c.city}, ${c.state} ${c.zip} in Address.`);
+ const unchecked=E.sets.filter(e=>!ctx.checked.has(e.sku));
+ add('Stock checked for every door',10,!unchecked.length,'Not checked: '+[...new Set(unchecked.map(e=>e.sku))].join(', ')+'. Warehouse and delivery, Stock and availability of goods, type the SKU, Make report.');
+ const n=ctx.notice,s=o.short;
+ add(s?'Told the marketplace about the shortage':'No false shortage notice',8,s?n&&n.sku===s.sku&&n.eta===s.eta:!n,s?`${s.sku}: need ${s.need}, only ${s.have} available at Hook, more on ${s.eta}. Send that from the Porte Mail tab.`:'Everything was in stock, so no shortage notice was needed.',
+  s?'A door may be short. Check Available against the quantity you need, then report it from the Porte Mail tab.':undefined);
+ add('Right doors (model, color, size, rail)',14,!miss.length&&!extra.length,[miss.length?'Missing: '+miss.map(e=>e.desc).join('; '):'',extra.length?'Not ordered: '+extra.map(s=>`${M[s.id].name} ${s.w}x${s.h}`).join('; '):''].join(' ').trim(),miss.length?`Goods tab, Select goods, Select DOOR. Next: ${miss[0].desc}. For a non-standard size take the next size up.`:'Delete the door that was not ordered.');
+ const q=E.sets.filter(e=>find(e)&&find(e).qty!==e.qty),p=E.sets.filter(e=>find(e)&&Math.abs(find(e).price-e.price)>.01);
+ add('Set quantities',6,!miss.length&&!q.length,none||'Wrong quantity: '+q.map(e=>e.desc).join('; ')+'. Select the first row of the set, then use Qty under the grid.');
+ add('Set prices match the website',8,!miss.length&&!p.length,none||'Check: '+p.map(e=>`${e.desc} is ${money(e.price)}`).join('; ')+'.');
+ const bad={custom:[],pre:[],double:[],hidden:[]},has={},stray=[];
+ for(const e of E.sets){e.cuts.forEach(x=>has[x.kind]=1);const s=find(e);if(!s)continue;const got=rows.filter(x=>x.role==='cut'&&x.set===s.n);
+  for(const x of e.cuts){const g=got.filter(y=>y.code===x.code),n=g.reduce((t,y)=>t+y.qty,0),tot=g.reduce((t,y)=>t+y.qty*y.price,0);
+   if(n!==x.qty)bad[x.kind].push(`${e.desc}: ${x.code} qty ${x.qty}`);
+   if(x.total&&(Math.abs(tot-x.total)>.01||g.some(y=>y.pct!==40)))bad[x.kind].push(`${e.desc}: ${x.code} total ${money(x.total)} with 40 in % руч`);
+   if(x.to)for(const k in x.to)if(Math.abs(((s.to||{})[k]||0)-x.to[k])>1e-9)bad[x.kind].push(`${e.desc}: cut to ${inch(x.to[k])}" ${k==='w'?'wide':'high'}`)}
+  got.filter(y=>!e.cuts.some(x=>x.code===y.code)).forEach(y=>stray.push(`${e.desc}: ${y.code}`))}
+ const cut=(k,label,pts,how)=>has[k]&&add(label,pts,!miss.length&&!bad[k].length,none||bad[k].join('; ')+'. '+how,how);
+ cut('custom','Custom-size cuts',8,'Gear on the set: height B1 (B2 for 1299), width B5 (B6 for 1299), fill Cut to, then 1C fills the cut prices in; then Apply max discounts.');
+ cut('pre','Handle pre-cut',5,'Gear: C2 for passage or C3 for privacy, $50 per slab, 40 in % руч.');
+ cut('double','Double door cuts',6,'Every double swing gets Cut Striker for Magnetic lock (not in frame) and Cut flush bolt. Gear, column 1 for one door.');
+ cut('hidden','Hidden barn cuts',8,'Gear: handle side (ZRFS or ZLFS), C17 and C20. Their price stays 0.');
+ add('No unneeded cuts',3,!stray.length,'Remove: '+stray.join('; '));
+ const want=E.sets.flatMap(e=>e.addons),ad=rows.filter(x=>x.role==='addon');
+ if(want.length||ad.length){const ok=E.sets.every(e=>{const s=find(e);return s&&e.addons.every(x=>{const g=ad.filter(y=>y.set===s.n&&y.aid===x.id);return g.reduce((t,y)=>t+y.qty,0)===x.qty&&g.every(y=>y.pct===40&&y.price===x.price)})})&&ad.length===want.length;
+  add('Soft close (2 per double bypass)',5,ok,'Select the bypass set, Add into set, soft-close hardware, qty 2 per door.')}
+ const sh=rows.filter(x=>x.role==='ship');
+ add('Shipping: one line, qty 1, <free>, no discount',8,sh.length===1&&sh[0].qty===1&&Math.abs(sh[0].price-E.ship)<.01&&!sh[0].pct,`Add free item/serv.: SHIPPING, qty 1, ${money(E.ship)} (${E.singles} single + ${E.doubles} double, zone ${zone(c.state)}).`);
+ const nd=rows.filter(x=>x.role!=='ship'&&x.price>0&&x.pct!==40);
+ add('40% discount',6,rows.length&&!nd.length,'Prices and discountes, Apply max discounts. Do it again if you added a cut or an option afterwards.');
+ add('"Don\'t send messages" left unticked',2,!d.nomsg,"Never tick Don't send messages.");
+ add('Reserved for 15 days',4,d.reserve===15,'Click Reserve and pick 15 days (bottom of the list).');
+ add('Finished with Print, Invoice(old)',5,d.printed&&!d.posted,d.posted?'You used Post and close. Finish with Print, Invoice(old).':'Print, Invoice(old).');
+ add('Invoice total',5,Math.abs(totals(d).total-E.total)<.01,`Your total is ${money(totals(d).total)}, expected ${money(E.total)}.`);
+ const all=it.reduce((t,x)=>t+x.pts,0),got=it.filter(x=>x.ok).reduce((t,x)=>t+x.pts,0);return {it,score:Math.round(100*got/all)}}
+
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const HOOKADDR='8 New Hook Rd, Bayonne, NJ, 07002';
+const PAST=[['QH-1488','12/21/2026','100','Ansel Morrow','1,204.00','Quillhaven Market'],['LF1402','12/21/2026','100','Petra Lowell','687.40','Lanternfold Home'],['CP-1377','12/19/2026','50','Gideon Marsh','2,310.15','Copperpine Direct'],['MB1360','12/18/2026','','Liora Banks','531.00','Mossbridge Supply'],['QH-1461','12/17/2026','100','Ellis Harbor','968.00','Quillhaven Market'],['LF1391','12/16/2026','','Maren Foss','722.00','Lanternfold Home'],['CP-1355','12/15/2026','100','Teodor Vance','1,493.00','Copperpine Direct'],['MB1342','12/12/2026','100','Sabine Roe','3,249.00','Mossbridge Supply']];
+let S;
+function init(level,seed){const o=makeOrder(level,seed);
+ S={level,seed,o,view:'home',doc:null,cust:EXIST.map(c=>({name:c.name,phone:c.phone,ship:true})),created:[],asked:new Set(),wasted:0,notice:null,checked:new Set(),sent:'',rep:{sku:'',on:true,html:null},sel:null,msg:false,tab:S?S.tab:'train',split:S?S.split:null,ratio:S?S.ratio:.42,done:false,mail:{open:null,folder:'inbox',kind:'',q:'',door:'',sent:[]},web:{page:'home',id:'P0010'},call:(seed%3===0),hint:0,pick:null,cd:null,drop:null,site:{id:'P0010',rail:'Black'}};
+ closeM();$('#menu').hidden=true;render()}
+const newDoc=()=>({incoming:'',mkt:'',customer:'',schema:'1',address:HOOKADDR,phone:'',email:'',nomsg:false,rows:[],sets:{},ns:1,nr:1,reserve:null,dirty:false,printed:false,posted:false,tab:'main'});
+const touch=()=>{S.hint=0;if(S.doc)S.doc.dirty=true};
+const b=(act,label,arg,cls)=>`<button class="b ${cls||''}" data-a="${act}"${arg!==undefined?` data-v="${esc(arg)}"`:''}>${label}</button>`;
+const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?'selected':''}>${esc(l)}</option>`;
+function toast(t){modal('1C:Enterprise',`<p>${esc(t)}</p>`,b('closeM','OK',undefined,'y'))}
+function modal(t,body,foot,wide){const m=$('#modal');m.innerHTML=`<div class="md ${wide?'w':''}"><div class="mt"><span>${t}</span><span style="cursor:pointer" data-a="closeM">×</span></div><div class="mb">${body}</div><div class="mf">${foot||''}</div></div>`;m.hidden=false}
+function closeM(){const m=$('#modal');m.hidden=true;m.innerHTML=''}
+function layout(){const el={train:$('#train'),mail:$('#mail'),'1c':$('#app'),web:$('#web')},w=$('#wrap'),dv=$('#div');
+ w.classList.toggle('split',!!S.split);dv.hidden=!S.split;
+ for(const k in el){const right=S.split===k,left=S.tab===k;el[k].hidden=!left&&!right;el[k].style.order=right?2:0;el[k].style.flex=!S.split?'1':`${left?S.ratio:1-S.ratio} 1 0`;el[k].style.minHeight=0}}
+let drag=false;
+document.addEventListener('pointerdown',e=>{if(e.target.id==='div'){drag=true;e.preventDefault()}});
+document.addEventListener('pointerup',()=>drag=false);
+document.addEventListener('pointermove',e=>{if(!drag)return;const b=$('#wrap').getBoundingClientRect(),v=innerWidth<=800?(e.clientY-b.top)/b.height:(e.clientX-b.left)/b.width;S.ratio=Math.min(.75,Math.max(.25,v));layout()});
+function render(){
+ const PANES=[['train','🎓 Trainer'],['mail','✉ Porte Mail'],['1c','🟨 1C'],['web','🚪 unitedporte.us']];
+ if(S.split===S.tab)S.split=null;
+ $('#br').innerHTML=PANES.map(([k,l])=>`<button class="${S.tab===k?'on':S.split===k?'on2':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')+
+  `<span class="br-r"><button data-a="split">${S.split?'✕ Close split':'◫ Split screen'}</button>${S.split?`<select data-i="split" aria-label="Right side">${PANES.filter(p=>p[0]!==S.tab).map(([k,l])=>opt(k,'Right: '+l,S.split)).join('')}</select>`:''}<button class="go" data-a="${S.done?'neworder':'submit'}">${S.done?'Next order ›':'✔ Submit order'}</button></span>`;
+ layout();
+ $('#title').innerHTML=`<span class="c1">1C</span><span>☰</span><span>Business automation software for trade management, edition 3.2 / Trainee&nbsp; (1C:Enterprise)</span><span class="sp"></span><span>🔔 ☆ 🔍</span>`;
+ $('#nav').innerHTML=[['☰','Quick menu',''],['🛍','Sales','sales'],['▦','Warehouse and delivery','wh'],['◎','Bank, cash',''],['🟡','Manufacturing','']].map(([i,l,k])=>`<div data-a="nav" data-v="${k}" title="${l}"><i>${i}</i><span>${l}</span></div>`).join('');
+ renderTabs();renderPage();renderMail();renderWeb();renderTrain()}
+function renderTabs(){const t=[['home','⌂ Home page']];if(S.seen)t.push(['list','SALES: Sales']);if(S.doc)t.push(['doc',(S.doc.incoming?'Sales '+esc(S.doc.incoming):'Sales (create)')+(S.doc.dirty?' *':'')]);if(S.stockOpen)t.push(['stock','Stock and available goods']);
+ $('#tabs').innerHTML=t.map(([k,l])=>`<div class="${S.view===k?'on':''}" data-a="view" data-v="${k}">${l}${k!=='home'?`<span data-a="closeTab" data-v="${k}">×</span>`:''}</div>`).join('')}
+const head=(t,star)=>`<div class="h"><span class="ar">←</span><span class="ar">→</span><span class="${star?'star':''}">${star?'★':'☆'}</span><span>${t}</span><span class="x" data-a="closeTab" data-v="${S.view}">×</span></div>`;
+function renderPage(){const p=$('#pg');
+ if(S.view==='home')p.innerHTML=head('Home page')+`<p style="color:#1c87c9;font-size:14px">My tasks</p><div class="box"><table class="g"><tr><th>Task</th><th>Created/term</th><th>Author</th></tr><tr data-a="nav" data-v="sales"><td>New order waiting: ${esc(S.o.mkt.name)}</td><td>${addDays(0)}</td><td>${esc(S.o.mkt.name)}</td></tr></table></div>`;
+ else if(S.view==='list')p.innerHTML=head('SALES: Sales',true)+
+  `<div class="bar">${['TYPE','COMPLETE BY','AUTHOR','DELIVERY METHOD'].map(l=>`<div>${l}:<br><span class="lk"><input type="text" placeholder="All" style="width:145px"><span>▾</span><span>×</span></span></div>`).join('')}</div>
+  <div class="bar">${b('create','Create')}${b('nope','Find...')}<button class="b" disabled>Cancel search</button>${b('nope','🖨 ▾')}${b('nope','ЭДО ▾')}<span class="sp"></span>${b('nope','More actions ▾')}${b('nope','?')}</div>
+  <div class="box" style="max-height:62vh"><table class="g"><tr><th>R</th><th>DL</th><th>Incoming number</th><th>DATE ↑</th><th>% Peym...</th><th>Customer</th><th>TOTAL</th><th>Status</th><th>MARKETPLACE</th><th>Manufacture</th><th>Estimate delivery d...</th><th>CARRIER</th></tr>${PAST.slice().reverse().map((r,i)=>`<tr class="${r[2]==='100'?'paid':''}${i===7?' sel':''}"><td></td><td></td><td>${r[2]==='100'?'🟩':'📄'} ${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td><td class="n">${r[4]}</td><td></td><td>${r[5]}</td><td></td><td></td><td></td></tr>`).join('')}</table></div>`;
+ else if(S.view==='stock')p.innerHTML=head('Stock and available goods')+
+  `<div class="r"><label style="width:auto"><input type="checkbox" data-i="repon" ${S.rep.on?'checked':''}> SKU:</label><input type="text" data-i="repsku" value="${esc(S.rep.sku)}" style="width:290px"></div>
+  <div class="bar">${b('report','Make report',undefined,'y')}${b('nope','Settings...')}${b('nope','Report variants ▾')}${b('nope','Find')}${b('nope','Σ')}${b('nope','🖨')}<span class="sp"></span>${b('nope','More actions ▾')}${b('nope','?')}</div>
+  <div class="box" style="max-height:64vh;min-height:300px;padding:6px">${S.rep.html||'<div style="border:1px solid #bbb;box-shadow:2px 2px 0 #999;display:inline-block;padding:8px 14px">The report is not generated yet. To generate a report, click "Make report".</div>'}</div>`;
+ else renderDoc();
+ renderHint()}
+function renderDoc(){const d=S.doc,p=$('#pg'),ship=d.schema==='2';
+ const c=S.cust.find(c=>norm(c.name)===norm(d.customer));
+ let tab='';
+ if(d.tab==='main'){const sug=S.cust.filter(x=>d.customer&&norm(x.name).includes(norm(d.customer)));
+  tab=`<div class="r"><label>Number:</label><input type="text" readonly style="width:80px"> from: <input type="text" readonly value="${addDays(0)}" style="width:130px"> Incoming number: <input type="text" data-i="incoming" value="${esc(d.incoming)}" style="width:280px" placeholder="order number only"> <span style="color:#888">prefix is added automatically</span></div>
+  <div class="r"><label>Marketplace:</label><select class="req" data-i="mkt" style="width:200px">${opt('','',d.mkt)}${MKT.map(m=>opt(m.id,m.name,d.mkt)).join('')}</select></div>
+  <div class="r"><label>Customer:</label><span class="lk"><input type="text" class="req" data-i="customer" value="${esc(d.customer)}" style="width:190px" autocomplete="off"><span>…</span><span>⧉</span></span></div><div id="sug">${sugHTML()}</div>
+  <div class="r"><label>Sale's schema:</label><select data-i="schema" style="width:300px">${opt('1','1. Hook / PickUp',d.schema)}${opt('2','2. Hook / Our delivery',d.schema)}</select></div>
+  <div class="r"><label style="color:#999">Warehouse:</label><input type="text" readonly value="Hook" style="width:140px"></div>
+  <div class="r"><label>No tax cash:</label><input type="checkbox"> Set tax: <input type="checkbox" disabled> Tax. Items: <input type="text" readonly value="0.00000" style="width:80px"> Discount, %: <input type="text" readonly value="0.00" style="width:60px"></div>
+  <div class="r"><label>Payment:</label><span class="link red">To be paid, stages not specified</span><span class="link">Paid on order: 0.00 USD 0%</span></div>
+  <div class="r"><label style="color:#999">Delivery method:</label><input type="text" readonly value="${ship?'Our delivery':'Pick up'}" style="width:200px"> Tracking number: <input type="text" style="width:260px"></div>
+  <div class="r"><label>Address:</label><input type="text" data-i="address" value="${esc(d.address)}" style="width:420px"></div>
+  <div class="r"><label>Installation address:</label><input type="text" placeholder="ZIP code, City, State" style="width:560px"></div>
+  <div class="r"><label>Notes to driver:</label><textarea></textarea></div><div class="r"><label>Notes to warehouse:</label><textarea></textarea></div>
+  <div class="r"><label>Phone:</label><input type="text" class="req" data-i="phone" value="${esc(d.phone||(c?c.phone:''))}" style="width:260px"> Email: <input type="text" class="req" data-i="email" value="${esc(d.email)}" style="width:250px"> Don't send messages: <input type="checkbox" data-i="nomsg" ${d.nomsg?'checked':''}></div>`}
+ else if(d.tab==='goods')tab=`<div class="bar">${b('addSet','➕ Add into set')}${b('addFree','➕ Add free item/serv.')}${b('drop','Options ▾','options')}${b('nope','Copy set')}${b('cuts','⚙')}${b('delRow','🗑')}${b('drop','Select goods ▾','select')}${b('nope','Supply ▾')}${b('drop','Prices and discountes ▾','prices')}<span class="sp"></span>${b('nope','More actions ▾')}${dropHTML()}</div><div class="box" id="grid">${gridHTML()}</div>`;
+ else tab='<p style="color:#888;padding:20px">Nothing needed on this tab for practice orders.</p>';
+ p.innerHTML=head('Sales '+(d.incoming?esc(d.incoming):'(create)')+(d.dirty?' *':''))+
+  `<div class="bar"><span style="border:1px solid #ccc;padding:2px 9px">Main</span><span class="link">Files</span></div>
+  <div class="bar">${b('post','Post and close',undefined,'y')}${b('save','💾')}${b('nope','↪ ▾')}${b('drop','🖨 Print ▾','print')}${b('reserve','🏷 Reserve')}${b('nope','ЭДО ▾')}${b('nope','📊 Report ▾')}<span class="sp"></span>${b('nope','More actions ▾')}${b('nope','?')}${S.drop==='print'?`<div class="drop" style="left:110px;top:25px"><a data-a="print">Invoice(old)</a><a data-a="nope">Packing slip</a><a data-a="nope">Proforma invoice</a></div>`:''}</div>
+  <div class="r"><label>Status:</label><input type="text" readonly value="Estimate" style="width:110px"></div><div class="r"><label>Ship by:</label><input type="text" readonly value="${addDays(0)}" style="width:90px"></div>
+  <div class="dt">${[['main','Main'],['goods','Goods'],['add','Additionally'],['pack','Packing'],['room',"Room's doors"]].map(([k,l])=>`<div class="${d.tab===k?'on':''}" data-a="dtab" data-v="${k}">${l}</div>`).join('')}</div>
+  <div class="pane">${tab}</div><div class="foot" id="foot">${footHTML()}</div>`}
+function sugHTML(){const d=S.doc,q=norm(d.customer);if(!q||S.cust.some(c=>norm(c.name)===q))return '';
+ return `<div class="sug">${S.cust.filter(c=>norm(c.name).includes(q)).map(c=>`<a data-a="pickCust" data-v="${esc(c.name)}">${esc(c.name)}</a>`).join('')}<a data-a="newCust"><span class="link">+ "${esc(d.customer)}" (create item)</span></a></div>`}
+function dropHTML(){const x={select:[['door','Select DOOR'],['nope','Select VANITY'],['nope','Select KITCHEN'],['nope','Cancel selected rows'],['nope','Clean cancel marks']],prices:[['disc','Apply max discounts'],['nope','Show max discounts'],['nope','Discount for items and services']],options:[['nope','Up'],['nope','Down']]}[S.drop];
+ return x?`<div class="drop" style="top:25px;${S.drop==='options'?'left:270px':S.drop==='select'?'left:390px':'left:470px'}">${x.map(([a,l])=>`<a data-a="${a}">${l}</a>`).join('')}</div>`:''}
+const firstRows=()=>{const f={};S.doc.rows.forEach(r=>{if(r.set&&!f[r.set])f[r.set]=r.id});return f};
+function gridHTML(){const d=S.doc,f=firstRows();
+ return `<table class="g"><tr><th>№</th><th>Matrix attr.</th><th>MP</th><th>SKU</th><th>SET</th><th>Goods</th><th>Quantity</th><th>Ед. изм.</th><th>Price type</th><th>Price</th><th>% руч.</th><th>Сумма</th></tr>${d.rows.map((r,i)=>`<tr class="${S.sel===r.id?'sel':''}" data-row="${r.id}"><td>${i+1}</td><td></td><td></td><td>${esc(r.sku||'')}</td><td>${r.set&&f[r.set]===r.id?'<b>'+esc(d.sets[r.set].label)+'</b><br><small>Set price '+money(d.sets[r.set].price)+'</small>':''}</td><td>${esc(r.goods)}</td><td class="n">${r.qty.toFixed(3)}</td><td>pcs.</td><td>${r.role==='ship'||r.role==='free'?'&lt;free&gt;':'Retail'}</td><td class="n ${r.role==='door'?'':'ed'}" ${r.role==='door'?'':'data-edit="price"'}>${money(r.price)}</td><td class="n ed" data-edit="pct">${(r.pct||0).toFixed(2)}</td><td class="n">${money(r.qty*r.price*(1-(r.pct||0)/100))}</td></tr>`).join('')||'<tr><td colspan="12">&nbsp;</td></tr>'}</table>`}
+function footHTML(){const d=S.doc,r=d.rows.find(x=>x.id===S.sel),can=r&&r.set&&firstRows()[r.set]===r.id,T=totals(d);
+ if(S.msg)return `<span style="margin-right:auto;color:#a60">Messages: prices were recalculated.</span>${b('closeMsg','×')}`;
+ return `<span style="margin-right:auto">Qty: <input type="number" min="1" data-i="setqty" style="width:55px" ${can?`value="${d.sets[r.set].qty}"`:'disabled'}></span><span>Amount: ${money(T.goods)}</span><span>Discount: ${money(T.disc)}</span><span>Shipping: ${money(T.ship)}</span><span>Tax${T.st?' ('+T.st+')':''}: ${money(T.tax)}</span><span>Total: <b>${money(T.total)}</b> USD</span>`}
+function runReport(){const q=S.rep.on?S.rep.sku.trim().toUpperCase():'';
+ const all=[];for(const id in M){const m=M[id];for(const c of m.colors)for(const w of m.w)for(const h of m.h){const code=sku(id,c,w,h);if(!all.some(x=>x.code===code))all.push({code,name:skuName(id,c,w,h)})}}
+ S.o.exp.sets.forEach(e=>{if(!all.some(x=>x.code===e.sku))all.push({code:e.sku,name:skuName(e.id,e.color,e.w,e.h)})});
+ const hit=all.filter(x=>x.code.includes(q)).sort((a,b)=>a.code<b.code?-1:1),shown=hit.slice(0,80);
+ if(q.length>=4)shown.forEach(x=>S.checked.add(x.code));
+ const n=v=>`<td class="n">${v?v.toFixed(3):''}</td>`;
+ const grp=(name,rows,cell)=>`<tr class="grp"><td colspan="11">⊟ ${name}</td></tr>`+rows.map(x=>{const s=cell(x.code);return `<tr><td>${x.code}</td><td>${x.name}</td><td>pcs.</td><td>${'ABCDFGK'[hash(x.code)%7]}${'ADEG'[hash(x.code)%4]}-${1+hash(x.code)%22}-P</td>${n(s.stock)}${n(s.out)}${n(s.res)}<td class="n">${s.avail.toFixed(3)}</td>${n(s.inc)}${n(s.outc)}<td class="n">${s.eta?s.eta:''}</td></tr>`}).join('');
+ const ca=c=>{const v=hash(c+'ca')%4;return {stock:v,out:0,res:0,avail:v,inc:0,outc:0,eta:''}};
+ S.rep.html=`<h2 style="margin:0 0 6px;font-size:18px">Remaining and availability goods</h2><p>Filter: &nbsp;&nbsp; ${q?`SKU Contains "${esc(q)}"`:'none'}</p><table class="rep"><tr><th colspan="4">Warehouse</th><th colspan="4">Now</th><th colspan="3">Awaiting</th></tr><tr><th>Артикул</th><th>Goods</th><th>pcs.</th><th>Cell</th><th>In stock</th><th>For outcomming</th><th>In reserved</th><th>Available</th><th>Incomming</th><th>Outcomming</th><th>Arrival date</th></tr>${shown.length?grp('California WH (transit)',shown,ca)+grp('Hook',shown,c=>stockRow(S.o,c)):''}</table>${!shown.length?'<p>No data. Check the SKU.</p>':''}${hit.length>80?`<p class="red">Showing 80 of ${hit.length}. Type more of the SKU.</p>`:''}`;
+ renderPage()}
+/* shared door picture */
+function door(id,color,px){const m=M[id],fill={'Primed':'#e9e7e1','Nebraska Grey':'#9b948a','Arctic White':'#f4f4f2','Grey Oak':'#8d8781','White Silk':'#f1f1ef','Black Matte':'#2c2c2e'}[color],line=color==='Black Matte'?'#666':'#b9b9b6';
+ const n=m.slabs,W=n*60;let s='';for(let i=0;i<n;i++){const x=i*60;s+=`<rect x="${x+2}" y="6" width="56" height="150" fill="${fill}" stroke="${line}"/>`;
+  if(m.kind==='barn')for(let y=20;y<150;y+=9)s+=`<line x1="${x+10}" x2="${x+50}" y1="${y}" y2="${y}" stroke="${line}" stroke-width="3"/>`;
+  if(id==='P0020')s+=`<rect x="${x+28}" y="16" width="4" height="130" fill="#777"/>`;
+  if(id==='S6933')for(const y of [30,60,90,120])s+=`<rect x="${x+12}" y="${y}" width="36" height="9" fill="#cfe0e6"/>`;
+  if(!m.hidden)s+=`<circle cx="${i?x+9:x+50}" cy="86" r="2.5" fill="#777"/>`}
+ if(m.kind==='barn')s+=`<rect x="0" y="0" width="${W}" height="3" fill="#333"/>`;
+ return `<svg viewBox="0 0 ${W} 160" height="${px}" role="img" aria-label="${m.name}">${s}</svg>`}
+/* unitedporte.us practice copy */
+function renderWeb(){const w=S.web,el=$('#web');
+ const link=(v,t)=>`<span data-a="wgo" data-v="${v}">${t}</span>`;
+ let h=`<div class="wh"><div class="logo" data-a="wgo" data-v="home"><i class="dots"></i><div><b>United</b> Porte<small>CHOOSE, BUY &amp; RENEW</small></div></div><button class="or" data-a="wgo" data-v="cat">☰ Menu</button><input data-i="wq" placeholder="Search in... (model name, then Enter)" value="${esc(w.q||'')}"><span>🏢 Main office ▾</span><span>📍 Bayonne, NJ</span><span>📞 +1(332)322-2808</span><span>👤 ⚖ ♡ 🛒</span></div>
+ <div class="wn">${['DOORS','GLASS ROOM DIVIDERS','FURNITURE','HARDWARE','WALL','WINDOWS','FLOOR'].map(x=>link('cat',x+(x==='DOORS'?' ▾':''))).join('')}${link('delivery','DELIVERY')}<span style="color:#f55">SALES</span><span style="color:#f98f36">SPECIAL OFFERS</span><span class="sp"></span><span class="trk">Track your order</span></div><div class="wb">`;
+ if(w.page==='home')h+=`<div class="home"><div class="side">${[['Interior doors','cat'],['Swing doors','cat:Swing Door'],['Double doors','cat:Double Swing Door'],['Hidden/Frameless doors','cat:Hidden Barn Door'],['Barn doors','cat:Barn Door'],['Closet bypass doors','cat:Closet Bypass Door'],['Delivery','delivery']].map(([t,v])=>`<div data-a="wgo" data-v="${v}">${t}<span>›</span></div>`).join('')}</div>
+  <div class="ban">${[['SHOWROOMS<br>ACROSS THE USA','#14283c','cat'],['PRIMED<br>INTERIOR DOORS','#8a9276','cat:Barn Door'],['HIDDEN<br>DOORS','#8a5a3c','cat:Hidden Barn Door'],['CLOSET<br>DOORS','#3b3b3f','cat:Closet Bypass Door']].map(([t,c,v])=>`<div style="background:${c}" data-a="wgo" data-v="${v}"><span>${t}</span><em>SHOP NOW</em></div>`).join('')}</div></div><h2 style="text-align:center;font-weight:normal">Modern doors, windows, and furniture for your home</h2>`;
+ else if(w.page==='cat'){const q=(w.q||'').toLowerCase(),list=Object.entries(M).filter(([k,m])=>(!w.cat||m.type===w.cat)&&(!q||(m.name+' '+m.type).toLowerCase().includes(q)));
+  h+=`<div class="crumb">${link('home','Home')} › DOORS › Interior doors</div><h2>${w.cat||'Interior doors'}</h2><div class="cards">${list.map(([k,m])=>`<div class="card" data-a="wgo" data-v="prod:${k}"><div style="text-align:left"><span class="tag">In stock</span></div>${door(k,m.colors[0],170)}<div>${m.name} · ${m.type}</div><b>from $${Math.min(...m.w.map(x=>m.price(x,80)))}</b></div>`).join('')||'<p style="padding:12px">No models found.</p>'}</div>`}
+ else if(w.page==='delivery')h+=`<h2>Delivery</h2><table class="wt"><tr><th>Item</th><th>Zone</th><th>1</th><th>2</th><th>3</th></tr>${['single','double'].flatMap(k=>['A','B','C'].map(z=>`<tr><th>${k==='single'?'Single door':'Double door'}</th><td>${z}</td>${RATES[k][z].map(v=>`<td>$${v}</td>`).join('')}</tr>`)).join('')}</table><p>A: NY, NJ, CT · B: IL, OH, PA, MI, IN, FL · C: all other states.<br>Each door after 3: +$50 single, +$100 double. Door sets and slabs only.</p>`;
+ else{const m=M[w.id];const rows=[[`${m.name} set`,m.price(w.w,w.h)+(m.rails?m.rails[w.rail]:0)]];
+  if(m.kind==='bypass'&&w.soft)rows.push(['Soft close (2 in set)',200]);if(w.pre&&m.type==='Swing Door')rows.push(['Pre-cut for handle',50]);if(w.custom&&!m.hidden)rows.push(['Custom size service',80*m.slabs]);
+  const chips=(k,vals,f)=>`<div class="ch">${vals.map(v=>`<button class="${String(w[k])===String(v)?'on':''}" data-a="wset" data-v="${k}:${v}">${f?f(v):v}</button>`).join('')}</div>`;
+  const tg=(k,t)=>`<div class="ch"><button class="${w[k]?'on':''}" data-a="wset" data-v="${k}:1">${w[k]?'✓ ':''}${t}</button></div>`;
+  h+=`<div class="crumb">${link('home','Home')} › DOORS › ${link('cat:'+m.type,m.type)} › ${m.name} | ${w.w} x ${w.h} in.</div><div class="prod"><div class="shot">${door(w.id,w.color,420)}</div><div><h2 style="font-weight:normal;margin:0">${m.type} | ${m.name} ${w.color} | ${w.w} x ${w.h} in.</h2><p>SKU: ${sku(w.id,w.color,w.w,w.h)}</p><span class="tag">IN STOCK</span> <span class="tag">2 YEARS WARRANTY</span>
+  <p>Price from: <span class="price">$${rows.reduce((a,r)=>a+r[1],0)}</span></p><div class="inc"><b>What's included in price?</b>${rows.map((r,i)=>`<div><span>${r[0]} <small style="color:${i?'#888':'#d35400'}">${i?'added separately in 1C':'◀ enter this as the set price in 1C'}</small></span><span>$${r[1]}</span></div>`).join('')}</div>
+  <b>Color</b>${chips('color',m.colors)}<b>Width</b>${chips('w',m.w,v=>v+'"')}<b>Height</b>${chips('h',m.h,v=>'H'+v+'"')}${m.rails?`<b>Rail</b>${chips('rail',Object.keys(m.rails))}`:''}
+  ${m.kind==='bypass'?tg('soft','Soft close +$200'):''}${m.type==='Swing Door'?tg('pre','Handle pre-cut +$50'):''}${!m.hidden?tg('custom',`Custom size +$${80*m.slabs}`):'<p>Cuts for hidden doors are included.</p>'}
+  <p>Delivery service: in 2-21 business days. ${link('delivery','<u>See delivery rates.</u>')}</p></div></div>`}
+ el.innerHTML=h+'<p style="color:#999;font-size:11px">Practice copy for training. Prices are for exercises only.</p></div>'}
+/* inbox */
+function transcript(o){const c=o.cust,p=c.phone.slice(2).replace(/(\d{3})(\d{3})(\d{4})/,'($1) $2-$3');
+ return `Call transcript (automatic)\n\nUnited Porte: United Porte, how can I help?\nCaller: Hi, this is the orders desk at ${o.mkt.name}. I have an order for you.\nUnited Porte: Sure. Your order number?\nCaller: It's ${o.no}.\nUnited Porte: Go ahead with the doors.\n${o.lines.map((l,i)=>`Caller: ${i?'Next':'First'}, ${lineText(l)}.`).join('\nUnited Porte: Got it.\n')}\nUnited Porte: Who is it for?\nCaller: ${c.name}.${o.gaps.some(g=>g.q==='phone')?'':` Phone ${p}.`}\nUnited Porte: And the delivery address?\nCaller: ${o.gaps.some(g=>g.q==='addr')?`It is in ${c.city}, ${c.state}.`:`${c.street}, ${c.city}, ${c.state} ${c.zip}.`}\nCaller: Let us know if anything is not in stock.\nUnited Porte: Will do. Thank you.`}
+function renderMail(){const el=$('#mail'),o=S.o,mb=S.mail,done=HIST.find(x=>x.id===mb.open);
+ const orderSub=S.call?`Call transcript: ${o.mkt.name}`:`New order #${o.no} from ${o.mkt.name}`;
+ const mails=[...(S.done?[]:[{id:'order',from:S.call?'Phone system':o.mkt.name,sub:orderSub,body:S.call?transcript(o):o.body,un:mb.open!=='order'&&!mb.sent.length,t:'9:12 AM'}]),...HIST.map(r=>({id:r.id,from:r.call?'Phone system':r.mkt,sub:(r.call?'Call transcript: '+r.mkt:`New order #${r.no} from ${r.mkt}`),t:r.date,score:r.score})),
+  {id:'a',from:'Warehouse (practice)',sub:'Reminder: check stock before you promise a date',body:'Run the stock report in 1C for every door before you reserve.\nIf there are not enough, reply to the order with the SKU and the arrival date.',t:'8:40 AM'},
+  {id:'b',from:'Bramble Freight',sub:'Pickup window changed',body:'Our pickup window moves to 2 PM tomorrow. No action needed for new orders.',t:'Dec 21'}];
+ const m=mails.find(x=>x.id===mb.open);
+ let h='';
+ if(mb.folder==='sent')h=mb.sent.map(x=>`<div class="row"><span>↪</span><span>To: ${esc(o.mkt.name)}</span><span>${esc(x.text)}</span><span>now</span></div>`).join('')||'<p class="msg">No sent messages.</p>';
+ else if(!m)h=mails.map(x=>`<div class="row ${x.un?'un':''}" data-a="openMail" data-v="${x.id}"><span>☆</span><span>${esc(x.from)}</span><span>${x.score!==undefined?badge(x.score)+' ':''}${esc(x.sub)}</span><span>${x.t}</span></div>`).join('');
+ else if(done){const r=done;h=`<div class="msg"><button class="b" data-a="folder" data-v="inbox">← Back</button><h2 style="font-weight:normal">Order #${r.no} · ${esc(r.mkt)} ${badge(r.score)}</h2><span style="color:#777">Completed ${r.date} · ${r.level}</span>
+  <div class="rep"><b>Your grade: ${r.score}%</b>${r.it.map(i=>`<div class="gi"><b class="${i.ok?'ok':'bad'}">${i.ok?'✓':'✗'}</b><div>${esc(i.label)}${i.ok?'':`<div style="color:#666">${esc(i.msg)}</div>`}</div></div>`).join('')}<div class="bar">${b('hkey','Answer key',r.id)}</div></div>
+  <pre>${esc(r.body)}</pre>${r.sent.map(x=>`<div class="rep"><b>You</b><br>${esc(x.text)}</div><div class="rep"><b>${esc(r.mkt)}</b><br>${esc(x.back)}</div>`).join('')}</div>`}
+ else{h=`<div class="msg"><button class="b" data-a="folder" data-v="inbox">← Back</button><h2 style="font-weight:normal">${esc(m.sub)}</h2><b>${esc(m.from)}</b> <span style="color:#777">to sales · ${m.t}</span><pre>${esc(m.body)}</pre>`;
+  if(m.id==='order'){h+=mb.sent.map(x=>`<div class="rep"><b>You</b><br>${esc(x.text)}</div><div class="rep"><b>${esc(o.mkt.name)}</b><br>${esc(x.back)}</div>`).join('');
+   const skus=[...S.checked].sort(),dates=[...new Set([o.short?o.short.eta:addDays(19),addDays(9),addDays(27),addDays(41)])].sort();
+   h+=`<div class="rep"><b>↩ Reply</b><div class="bar">${b('rkind','Ask a question','ask',mb.kind==='ask'?'y':'')}${b('rkind','Report not in stock','short',mb.kind==='short'?'y':'')}</div>
+   ${mb.kind==='ask'?`<p><select data-i="rq" aria-label="Question">${opt('','Choose a question',mb.q)}${Object.entries(QS).map(([k,t])=>opt(k,t,mb.q)).join('')}</select> ${PERDOOR.includes(mb.q)?`<select data-i="rdoor" aria-label="Door">${opt('','Which door?',mb.door)}${o.lines.map((l,i)=>opt(i,'Door '+(i+1),mb.door)).join('')}</select>`:''}</p>`:''}${mb.kind==='short'?(skus.length?`<p><select id="nsku" aria-label="SKU">${opt('','Which SKU?','')}${skus.map(c=>opt(c,c,'')).join('')}</select> is not in stock, expected <select id="neta" aria-label="Arrival date">${opt('','date?','')}${dates.map(d=>opt(d,d,'')).join('')}</select></p>`:'<p>Run the stock report in 1C first.</p>'):''}
+   ${mb.kind?'<button class="send" data-a="sendReply">Send</button>':''}${S.notice?' '+b('unsend','Withdraw shortage notice'):''}</div>`}
+  h+='</div>'}
+ el.innerHTML=`<div class="mh"><span>☰</span><b>Porte Mail <small style="font-size:12px">practice</small></b><input placeholder="🔍 Search mail" aria-label="Search mail"></div><div class="ml"><nav>${S.done?'':'<button class="cmp" data-a="openMail" data-v="order">✏ Reply to order</button>'}<button class="${mb.folder==='inbox'?'on':''}" data-a="folder" data-v="inbox">📥 Inbox</button><button class="${mb.folder==='sent'?'on':''}" data-a="folder" data-v="sent">➤ Sent</button></nav><div class="mm">${h}</div></div>`}
+function renderTrain(){const f=S.doc?grade(S.doc,S.o,S).it.find(x=>!x.ok):null;
+ $('#train').innerHTML=`<div class="tc"><h3 style="margin-top:0">Practice order</h3><p>${['beginner','intermediate','expert'].map(l=>`<button class="${S.level===l?'on':''}" data-a="level" data-v="${l}">${l[0].toUpperCase()+l.slice(1)}</button>`).join('')}</p><p>Order # <input id="seed" value="${S.seed}" aria-label="Order number seed"> <button data-a="neworder">New order</button></p><p style="color:#666">Beginner: 1 door, guided. Intermediate: several doors, hints on request. Expert: hidden doors and custom sizes, no hints. Shortages get more likely as the level goes up.</p></div>
+ <div class="tc">${S.done?'<button class="on" data-a="neworder">Next order ›</button>':'<button class="on" data-a="submit">✔ Submit order</button>'}<span style="color:#666"> Your score shows after you submit.</span><br>${S.level==='intermediate'&&S.doc?'<button data-a="gohint">I\'m stuck</button>':''}${S.level==='intermediate'&&S.hint&&f?`<p><b>${esc(f.label)}.</b> ${esc(S.hint>1?f.hint:'Look at this item next.')}</p>`:''}</div>
+ <div class="tc"><h3 style="margin-top:0">Completed orders</h3>${HIST.length?HIST.slice(0,8).map(r=>`<p>${badge(r.score)} #${r.no} · ${esc(r.mkt)} · ${r.level} · ${r.date}</p>`).join(''):'<p style="color:#666">None yet.</p>'}</div>
+ <div class="tc"><h3 style="margin-top:0">Steps</h3><ol><li>Porte Mail: read the order. Anything missing? Reply and ask.</li><li>1C: Sales → SALES → Create.</li><li>Main tab: Incoming number, Marketplace, Customer, schema 2, address.</li><li><b>Check stock</b>: Warehouse and delivery → Stock and availability of goods → SKU → Make report. Too few? Reply in Porte Mail.</li><li>unitedporte.us: look up each set price.</li><li>Goods: Select goods → Select DOOR → price → Move into document.</li><li>Qty under the grid. Gear for cuts. Add into set for soft close.</li><li>Add free item/serv.: SHIPPING.</li><li>Apply max discounts (after all cuts and options).</li><li>Reserve 15 days, then Print → Invoice(old).</li><li>Submit the order to get your grade.</li></ol></div>`}
+function renderHint(){const el=$('#hint');if(S.level==='expert'){el.hidden=true;return}el.hidden=false;
+ if(!S.doc){el.innerHTML=S.level==='beginner'?'<b>Start:</b> read the order in Porte Mail, then Sales → SALES → Create.':'Read the order, then start a new sale.';return}
+ const f=grade(S.doc,S.o,S).it.find(x=>!x.ok);
+ if(S.level==='beginner'){el.innerHTML=f?`<b>Next: ${esc(f.label)}.</b> ${esc(f.hint)}`:'All done. Click <b>Submit order</b>.';return}
+ el.innerHTML=S.hint?(f?`<b>${esc(f.label)}.</b> ${S.hint>1?esc(f.hint):b('hint','Show me how')}`:'Looks complete.'):b('hint',"I'm stuck")}
+/* picker */
+function pickRows(){const f=S.pick.f,out=[];for(const id in M){const m=M[id];for(const c of m.colors)for(const w of m.w)for(const h of m.h)for(const rail of m.rails?Object.keys(m.rails):['']){
+  const r={id,color:c,w,h,rail,sku:sku(id,c,w,h),key:`${id}|${c}|${w}|${h}|${rail}`,desc:`${m.name.toUpperCase()} ${m.type}, ${c}, ${w}x${h}${rail?', '+rail+' rail':''}`};
+  if((!f.sku||r.sku.includes(f.sku.toUpperCase()))&&(!f.model||(m.name+' '+id).toLowerCase().includes(f.model.toLowerCase()))&&(!f.color||c===f.color)&&(!f.type||m.type===f.type)&&(!+f.w||w===+f.w)&&(!+f.h||h===+f.h))out.push(r)}}return out}
+function picker(){const p=S.pick,f=p.f,rows=pickRows();
+ const inp=(k,w,t)=>`<input type="${t||'text'}" data-i="p_${k}" value="${esc(f[k])}" style="width:${w}px">`;
+ modal('Подбор товаров в заказ клиента',`<div class="bar">${b('moveIn','Move into document',undefined,'y')}${b('setPrice','Enter set price')}</div><div style="color:#1c87c9;font-size:13px">Goods searching</div>
+ <div class="r"><label style="width:60px">Main SKU:</label>${inp('sku',330)} Type of door: <select data-i="p_type">${opt('','<Empty value>',f.type)}${[...new Set(Object.values(M).map(m=>m.type))].map(t=>opt(t,t,f.type)).join('')}</select></div>
+ <div class="r"><label style="width:60px">Model:</label>${inp('model',150)} Color: <select data-i="p_color">${opt('','<Empty value>',f.color)}${Object.keys(CC).map(c=>opt(c,c,f.color)).join('')}</select> Width, in.: ${inp('w',50,'number')} Heigth, in.: ${inp('h',50,'number')}</div>
+ <div class="box" style="max-height:260px"><table class="g"><tr><th>Description ↓</th><th>SKU</th><th>Price</th><th>In stock</th><th>Available</th><th>Measure</th></tr>${rows.slice(0,50).map(r=>`<tr class="${p.row===r.key?'sel':''}" data-a="pickRow" data-v="${r.key}" style="cursor:pointer"><td>▬ ${esc(r.desc)}</td><td>${r.sku}</td><td class="n">${money(M[r.id].price(r.w,r.h)+(r.rail?M[r.id].rails[r.rail]:0)+0)}</td><td class="n link">&lt;set&gt;</td><td class="n link">&lt;set&gt;</td><td>pcs.</td></tr>`).join('')||'<tr><td colspan="6">No goods. Only standard sizes are listed.</td></tr>'}</table></div>
+ <p class="link">Totally selected ${p.chosen?'1 set, amount '+money(p.chosen.price):'0 goods, amount 0.00'} USD (show)</p>${rows.length>50?'<p style="color:#888">More rows below. Narrow the search.</p>':''}`,'',true)}
+/* doc changes */
+function setParts(r){const m=M[r.id],cc=CC[r.color]||'WS',dbl=m.slabs===2,ht=r.h>=96?96:84,mm=MM[pw(m,r.w)],frame=dbl?`${mm}+${mm}`:`${mm}`;
+ const P=[{per:m.slabs,goods:skuName(r.id,r.color,r.w,r.h),sku:r.sku}],add=(per,goods,sku)=>P.push({per,goods,sku});
+ const trims=()=>add(2,`Trims for ${dbl?'Double Doors':'Door'} ${ht}", ${r.color}. New 20mm`,`NAL2075.20${cc}${dbl?2:1} ${ht===96?2550:2250}`);
+ if(m.kind==='barn')add(1,`${r.w>36?'Barn Hardware 8FT':'Barn Hardware 6.6FT'}, ${r.rail}`,`${({Black:'B',Silver:'S',Gold:'G',White:'W'})[r.rail]}SB-${r.w>36?'8FT':'6.6FT'} ${r.rail.toUpperCase()} BARN`);
+ else if(m.kind==='hidden'){add(1,`MAGIC-${r.w}-UPD`,`MAGIC-${r.w}-UPD`);add(1,'Rectangular Pull, Silver (2 pack)','Rectangular-pull-2-SI')}
+ else if(m.kind==='bypass'){add(1,`Closet Bypass Hardware ${r.w}" (track and rollers)`,`Bypass-${r.w}`);trims();add(2,'Round lock pull, Silver','Kwik-round-lock-pull-SI')}
+ else{add(1,`Frame for Door ${dbl?pw(m,r.w)+'+'+pw(m,r.w):r.w}x${r.h}, ${r.color}`,`KOR019.LON.116${cc}.N ${frame}-${MM[r.h]}`);trims();add(dbl?6:3,'Non-mortise Hinge for Door, Silver','HINGES-2-SI');add(1,'Passage (USA) Door Handle Square, Silver','PASSAGE-1-SI');
+  if(dbl){add(1,'Dummy (USA) Door Handle Square, Silver (2 set)','DUMMY-2-SI');add(2,'Flush Bolt for Door, Silver','BOLT-LATCH-1-SI')}}
+ return P}
+function addSet(r,price){const d=S.doc,m=M[r.id],n=d.ns++,barn=m.kind==='barn';
+ d.sets[n]={n,id:r.id,color:r.color,w:r.w,h:r.h,rail:r.rail,qty:1,price,to:null,label:`${m.name} ${r.w}x${r.h}`};
+ setParts(r).forEach((x,k)=>d.rows.push({id:d.nr++,set:n,role:'door',qty:x.per,pct:0,price:k?0:price/m.slabs,...x}));S.sel=d.rows.find(x=>x.set===n).id}
+const fullNo=(v,id)=>{const n=String(v).trim().replace(/^(QH-?|LF-?|CP-?|MB-?)/i,''),m=MKT.find(x=>x.id===id);return n&&m?m.pre+n:n};
+const insert=(n,row)=>{const d=S.doc;let i=-1;d.rows.forEach((r,k)=>{if(r.set===n)i=k});d.rows.splice(i+1,0,row)};
+const ADD=[['soft','Pocket/Bypass soft-close hardware (2 in set)',100],['stop','Door stop',12],['ext','Jamb extension 4"',140]];
+function cutDialog(){const c=S.cd,s=S.doc.sets[c.n];
+ const fr=(k,v)=>`<input type="number" min="0" data-i="cut_${k}i" value="${v.i}" style="width:60px"> <select data-i="cut_${k}f">${FR.map((t,i)=>opt(i,t||'0',v.f)).join('')}</select>`;
+ modal(`Cuts · ${esc(s.label)} (qty ${s.qty})`,`<div class="bar">${['All','B','C','Swing'].map(k=>b('cutCat',k,k,c.cat===k?'y':'')).join('')}</div><div class="box" style="max-height:230px"><table class="g"><tr><th>Code</th><th>Cut</th><th>1</th><th>All</th></tr>${CUTS.filter(x=>c.cat==='All'||x[2]===c.cat).map(([code,name])=>`<tr><td>${code}</td><td>${name}</td>${['1','all'].map(v=>`<td><input type="checkbox" data-i="cutc" data-v="${code}:${v}" ${c.sel[code]===v?'checked':''}></td>`).join('')}</tr>`).join('')}</table></div>
+ <p><b>Cut to</b> (finished size)</p><div class="r"><label>Wide inch</label>${fr('w',c.w)}</div><div class="r"><label>Height inch</label>${fr('h',c.h)}</div><p style="color:#888">1 = one piece. All = every slab in the set quantity.</p>`,b('cutSave','Save and close',undefined,'y')+b('closeM','Cancel'))}
+function invoice(){const d=S.doc,T=totals(d),m=MKT.find(x=>x.id===d.mkt);
+ return `<div class="inv"><h2 style="margin:0">INVOICE # ${esc(d.incoming)}</h2><div>United Porte · ${HOOKADDR} · ${addDays(0)} · PRACTICE COPY</div><p><b>BILL TO / SHIP TO</b><br>${esc(d.customer)}<br>${esc(d.phone)}<br>${esc(d.address)}<br>Marketplace: ${esc(m?m.name:'')} · Reserved: ${d.reserve?d.reserve+' days':'no'}</p><table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Disc</th><th>Amount</th></tr>${d.rows.map(r=>`<tr><td class="${r.role==='cut'?'red':''}">${esc(r.goods)}</td><td>${r.qty}</td><td>${money(r.price)}</td><td>${r.pct||0}%</td><td>${money(r.qty*r.price*(1-(r.pct||0)/100))}</td></tr>`).join('')}</table>${Object.values(d.sets).filter(s=>s.to).map(s=>`<div class="red">${esc(s.label)}: cut to ${s.to.w?inch(s.to.w)+'" wide ':''}${s.to.h?inch(s.to.h)+'" high':''}</div>`).join('')}<p style="text-align:right">Subtotal ${money(T.goods)}<br>Discount -${money(T.disc)}<br>Shipping ${money(T.ship)}<br>Tax ${money(T.tax)}<br><b>TOTAL ${money(T.total)}</b></p></div>`}
+function keyHTML(){const o=S.o,E=o.exp,c=o.cust;
+ return `<p><b>${E.incoming}</b> · ${o.mkt.name} · ${c.name} ${c.old?'(already in 1C)':'(create, '+c.phone+', Shipping address ticked)'}<br>2. Hook / Our delivery · ${c.street}, ${c.city}, ${c.state} ${c.zip}</p>${E.sets.map(e=>`<p><b>${esc(e.desc)}</b> · ${money(e.price)} a set · ${e.sku}${e.cuts.length?'<br>Cuts: '+e.cuts.map(x=>`${x.code} ×${x.qty}${x.total?` (${money(x.total)} total)`:''}${x.to?` → ${x.to.w?inch(x.to.w)+'" wide':inch(x.to.h)+'" high'}`:''}`).join(', '):''}${e.addons.length?'<br>Soft close × '+e.addons[0].qty:''}</p>`).join('')}<p><b>Ask:</b> ${o.gaps.length?o.gaps.map(g=>QS[g.q]+(g.i===undefined?'':' (door '+(g.i+1)+')')+' → '+esc(answerFor(o,g.q,g.i))).join('<br>'):'nothing is missing.'}</p><p><b>Stock:</b> ${o.short?`${o.short.sku} short (${o.short.have} of ${o.short.need}), arrives ${o.short.eta}. Send the notice.`:'everything is in stock.'}</p><p>Shipping ${money(E.ship)} · Tax ${money(E.tax)} · <b>Total ${money(E.total)}</b></p>`}
+let HIST=[];try{HIST=JSON.parse(localStorage.getItem('sbx-hist')||'[]')}catch(e){}
+function saveHist(){HIST=HIST.slice(0,50);try{localStorage.setItem('sbx-hist',JSON.stringify(HIST))}catch(e){}}
+const badge=n=>`<span class="badge ${n>=90?'':n>=60?'mid':'low'}">${n}%</span>`;
+const A={
+ level:v=>init(v,S.seed),neworder(){const v=parseInt($('#seed').value,10);init(S.level,v>0&&v!==S.seed?v:1000+Math.floor(Math.random()*9000))},
+ tab(v){if(v===S.split)S.split=S.tab;S.tab=v;render()},
+ split(){if(S.split)S.split=null;else if(S.tab==='web')S.split='1c';else{S.tab='mail';S.split='1c'}S.mail.folder='inbox';render()},
+ submit(){if(S.done)return;if(!S.doc){toast('Create the sale in 1C first.');return}modal('Submit order',`<p>Submit order #${S.o.no} for grading? You cannot change the score afterwards.</p>`,b('doSubmit','Submit',undefined,'y')+b('closeM','Keep working'))},
+ doSubmit(){const o=S.o,g=grade(S.doc,o,S),rec={id:'h'+Date.now(),no:o.no,seed:S.seed,level:S.level,mkt:o.mkt.name,call:S.call,body:S.call?transcript(o):o.body,sent:S.mail.sent.slice(),score:g.score,it:g.it.map(x=>({label:x.label,ok:x.ok,msg:x.ok?'':x.msg})),key:keyHTML(),date:addDays(0)};
+  HIST.unshift(rec);saveHist();S.done=true;closeM();if(S.split&&S.tab!=='mail'&&S.split!=='mail')S.tab='mail';else if(!S.split)S.tab='mail';S.mail.folder='inbox';S.mail.open=rec.id;render();$('#mail').scrollTop=0},
+ hkey(v){const r=HIST.find(x=>x.id===v);modal(`Answer key · order #${r.no}`,r.key,b('closeM','Close'),true)},
+closeM,
+ nope(){S.drop=null;renderPage();toast('Not used in practice orders.')},
+ nav(v){const m=$('#menu');if(!v){m.hidden=true;return}
+  m.innerHTML=v==='sales'?`<div><h3>Wholesale</h3><a data-a="openList">★ <b>SALES</b></a><a data-a="nope">★ Showrooms's sales list</a><a data-a="nope">Clients</a><a data-a="nope">Goods</a><a data-a="nope">Dealer's orders list</a></div><div><h3>Create</h3><a data-a="create">Sales</a></div><div><h3>Reports</h3><a data-a="nope">Cash desk report</a></div>`
+  :`<div><h3>Warehouse</h3><a data-a="nope">Warehouses groups</a></div><div><h3>Reports</h3><a data-a="openStock">Stock and availability of goods</a><a data-a="nope">Ведомость по товарам на складах</a></div>`;
+  m.hidden=false},
+ openList(){$('#menu').hidden=true;S.seen=true;S.view='list';renderTabs();renderPage()},
+ openStock(){$('#menu').hidden=true;S.stockOpen=true;S.view='stock';renderTabs();renderPage()},
+ view(v){$('#menu').hidden=true;S.view=v;S.drop=null;renderTabs();renderPage()},
+ closeTab(v){if(v==='home')return;if(v==='doc'&&S.doc&&S.doc.dirty){modal('',`<p>⚠ Data has been changed. Do you want to save the changes?</p>`,b('saveClose','Yes',undefined,'y')+b('discard','No')+b('closeM','Cancel'));return}
+  if(v==='list')S.seen=false;if(v==='stock')S.stockOpen=false;if(v==='doc')S.hidden=true;S.view=S.doc&&v!=='doc'?'doc':'home';renderTabs();renderPage()},
+ saveClose(){S.doc.dirty=false;closeM();S.view='home';renderTabs();renderPage()},discard(){S.doc=null;closeM();S.view=S.seen?'list':'home';renderTabs();renderPage()},
+ create(){$('#menu').hidden=true;S.seen=true;if(!S.doc)S.doc=newDoc();S.view='doc';renderTabs();renderPage()},
+ dtab(v){S.doc.tab=v;S.drop=null;renderPage()},
+ drop(v){S.drop=S.drop===v?null:v;renderPage()},
+ save(){S.doc.dirty=false;renderTabs();renderPage()},
+ post(){S.doc.posted=true;S.doc.dirty=false;renderTabs();renderPage();toast('The document is posted and closed. Note: the normal finish is Print → Invoice(old).')},
+ pickCust(v){const d=S.doc;d.customer=v;d.phone=S.cust.find(c=>c.name===v).phone;touch();renderPage()},
+ newCust(){modal('Customers (create)',`<div class="r"><label>Name:</label><input type="text" id="cn" value="${esc(S.doc.customer)}" style="width:260px"></div><div class="r"><label>Phone:</label><input type="text" id="cp" style="width:260px"></div><div class="r"><label>Shipping address:</label><input type="checkbox" id="cs"></div>`,b('custSave','Save and close',undefined,'y')+b('closeM','Cancel'))},
+ custSave(){const n=$('#cn').value.trim(),p=$('#cp').value.trim();if(!n||!p)return;const c={name:n,phone:p,ship:$('#cs').checked};S.cust.push(c);S.created.push(c);S.doc.customer=n;S.doc.phone=p;touch();closeM();renderPage()},
+ door(){S.drop=null;renderPage();S.pick={f:{sku:'',model:'',color:'',type:'',w:0,h:0},row:null,chosen:null};picker()},
+ pickRow(v){const now=Date.now();if(S.pick.row===v&&now-S.pick.t<500){A.setPrice();return}S.pick.row=v;S.pick.t=now;picker()},
+ setPrice(){const r=pickRows().find(r=>r.key===S.pick.row);if(!r){return}S.pick.obj=r;modal('Enter amount for whole set',`<p>${esc(r.desc)}</p><div class="r"><label>Amount:</label><input type="number" id="amt" step="1" min="0" style="width:120px">  <span style="color:#666">USD · the set price only (soft close and cuts are added separately)</span></div>`,b('priceOK','OK',undefined,'y')+b('backPick','Cancel'));$('#amt').focus()},
+ priceOK(){const v=parseFloat($('#amt').value);if(!(v>0))return;S.pick.chosen={r:S.pick.obj,price:v};picker()},backPick:picker,
+ moveIn(){const c=S.pick.chosen;if(!c)return;addSet(c.r,c.price);S.msg=true;touch();closeM();renderTabs();renderPage()},
+ closeMsg(){S.msg=false;renderPage()},
+ addFree(){modal('Add free item/serv.',`<div class="r"><label>Goods:</label><input type="text" id="fg" style="width:240px"></div><div class="r"><label>Quantity:</label><input type="number" id="fq" value="0"></div><div class="r"><label>Price type:</label><select id="ft" data-i="ft">${opt('r','Retail')}${opt('f','<free>')}</select></div><div class="r"><label>Price:</label><input type="number" id="fp" value="0" disabled></div>`,b('freeOK','OK',undefined,'y')+b('closeM','Cancel'))},
+ freeOK(){const g=$('#fg').value.trim(),q=+$('#fq').value,p=+$('#fp').value;if(!g||!(q>0)||$('#ft').value!=='f')return;const d=S.doc,ship=/ship/i.test(g);d.rows.push({id:d.nr++,role:ship?'ship':'free',goods:ship?'SHIPPING':g,qty:q,price:p,pct:0});touch();closeM();renderPage()},
+ addSet(){const r=S.doc.rows.find(x=>x.id===S.sel);if(!r||!r.set){toast('Select a row of the set first.');return}modal('Add into set',`<div class="r"><label>Item:</label><select id="ai">${ADD.map(a=>opt(a[0],a[1]+' — $'+a[2])).join('')}</select></div><div class="r"><label>Quantity:</label><input type="number" id="aq" value="1"></div>`,b('addonOK','Add',r.set,'y')+b('closeM','Cancel'))},
+ addonOK(v){const a=ADD.find(a=>a[0]===$('#ai').value),q=+$('#aq').value,d=S.doc;if(!(q>0))return;insert(+v,{id:d.nr++,set:+v,role:'addon',aid:a[0],goods:a[1],qty:q,price:a[2],pct:0});touch();closeM();renderPage()},
+ cuts(){const d=S.doc,r=d.rows.find(x=>x.id===S.sel);if(!r||!r.set||firstRows()[r.set]!==r.id){toast('Select the first row of the set, then click the gear.');return}const s=d.sets[r.set],sel={};
+  d.rows.filter(x=>x.role==='cut'&&x.set===s.n).forEach(x=>sel[x.code]=x.col);const sp=n=>n?{i:Math.floor(n),f:Math.round((n%1)*8)}:{i:'',f:0};const t=s.to||{};S.cd={n:s.n,sel,cat:'All',w:sp(t.w),h:sp(t.h)};cutDialog()},
+ cutCat(v){S.cd.cat=v;cutDialog()},
+ cutSave(){const d=S.doc,c=S.cd,s=d.sets[c.n],old={};d.rows.filter(x=>x.role==='cut'&&x.set===s.n).forEach(x=>old[x.code]=x);d.rows=d.rows.filter(x=>!(x.role==='cut'&&x.set===s.n));
+  CUTS.forEach(([code,name])=>{const col=c.sel[code];if(!col)return;insert(s.n,{id:d.nr++,set:s.n,role:'cut',code,col,goods:code+' '+name,qty:code==='MS'||code==='FB'?s.qty:col==='1'?1:s.qty*M[s.id].slabs,price:old[code]?old[code].price:0,pct:old[code]?old[code].pct:0})});
+  const val=x=>+x.i?+x.i+x.f/8:undefined,w=val(c.w),h=val(c.h);s.to=w||h?{w,h}:null;const mine=d.rows.filter(x=>x.role==='cut'&&x.set===s.n),nc=mine.filter(x=>/^B\d/.test(x.code)).length;mine.forEach(x=>x.price=/^B\d/.test(x.code)?80/nc:/^C[23]$/.test(x.code)?50:0);touch();closeM();renderPage()},
+ delRow(){const d=S.doc,r=d.rows.find(x=>x.id===S.sel);if(!r)return;if(r.role==='door'){delete d.sets[r.set];d.rows=d.rows.filter(x=>x.set!==r.set)}else d.rows=d.rows.filter(x=>x!==r);S.sel=null;touch();renderPage()},
+ disc(){S.drop=null;S.doc.rows.forEach(r=>{if(r.role==='door'||r.role==='addon'||r.role==='cut'&&r.price>0)r.pct=40});touch();renderPage()},
+ reserve(){modal('Selecting reservation term',`<div class="box" style="min-height:0;max-height:110px">${[1,3,5,7,10,15].map(n=>`<div style="padding:5px 9px;cursor:pointer" data-a="reserveOK" data-v="${n}">${n} day${n>1?'s':''}</div>`).join('')}</div>`,b('closeM','Cancel'))},
+ reserveOK(v){S.doc.reserve=+v;touch();closeM();renderPage()},
+ print(){S.drop=null;renderPage();modal('',`<p>⚠ Data has been changed. Do you want to save the changes?</p>`,b('p2','Yes',undefined,'y')+b('closeM','No'))},
+ p2(){modal('1C:Enterprise','<p>Document must be posted before printing.</p>',b('p3','OK',undefined,'y'))},
+ p3(){S.doc.printed=true;S.doc.dirty=false;renderTabs();renderPage();modal('Invoice(old)',invoice(),(S.done?'':b('submit','Submit order',undefined,'y'))+b('closeM','Close'),true)},
+ report:runReport,hint(){S.hint++;renderHint()},
+ openMail(v){S.mail.open=v;renderMail()},folder(v){S.mail.folder=v;S.mail.open=null;renderMail()},
+ rkind(v){S.mail.kind=v;renderMail()},
+ sendReply(){const k=S.mail.kind,o=S.o;let text,back;
+  if(k==='ask'){const q=S.mail.q,per=PERDOOR.includes(q),i=per?(S.mail.door===''?null:+S.mail.door):undefined;if(!q||i===null){toast(q?'Choose which door.':'Choose a question.');return}
+   const key=gapKey({q,i});if(o.gaps.some(g=>gapKey(g)===key))S.asked.add(key);else S.wasted++;
+   text=(per?`Door ${i+1}: `:'')+QS[q];back=answerFor(o,q,i);S.mail.q='';S.mail.door=''}
+  else if(k==='short'){const s=$('#nsku').value,e=$('#neta').value;if(!s||!e){toast('Choose the SKU and the arrival date.');return}S.notice={sku:s,eta:e};text=`${s} is not in stock in the quantity ordered. Expected ${e}.`;back='Thanks for letting us know.'}
+  else return;
+  S.mail.sent.push({text,back,kind:k});S.mail.kind='';renderMail();renderHint()},
+ unsend(){S.notice=null;S.mail.sent=S.mail.sent.filter(x=>x.kind!=='short');renderMail();renderHint()},
+ wgo(v){const[page,id]=v.split(':'),w=S.web;w.page=page;if(page==='cat')w.cat=id||'';if(page==='prod'){const m=M[id];Object.assign(w,{id,color:m.colors[0],w:m.w[0],h:80,rail:'Black',soft:false,pre:false,custom:false})}renderWeb();$('#web').scrollTop=0},
+ wset(v){const[k,x]=v.split(':'),w=S.web;w[k]=['w','h'].includes(k)?+x:['soft','pre','custom'].includes(k)?!w[k]:x;renderWeb()},
+ gohint(){S.hint++;renderTrain()}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');
+ if(t){e.preventDefault();e.stopPropagation();A[t.dataset.a]&&A[t.dataset.a](t.dataset.v);return}
+ if(e.target.matches('input,select,textarea,label'))return;
+ const td=e.target.closest('td[data-edit]'),tr=e.target.closest('tr[data-row]');
+ if(tr){S.sel=+tr.dataset.row;
+  if(td){const r=S.doc.rows.find(x=>x.id===S.sel),k=td.dataset.edit;if(td.querySelector('input'))return;td.innerHTML=`<input type="number" step="1" min="0" value="${r[k]||0}">`;const i=td.firstChild;i.focus();i.select();
+   i.onkeydown=ev=>{if(ev.key==='Enter')i.blur()};i.onblur=()=>{const n=parseFloat(i.value);if(n>=0&&n!==r[k]){r[k]=n;touch()}setTimeout(()=>renderPage(),120)};return}
+  renderPage();return}
+ if(S.drop){S.drop=null;renderPage()}});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset.i;if(!k)return;const v=t.type==='checkbox'?t.checked:t.value,d=S.doc;
+ if(k==='incoming'){d.incoming=fullNo(v,d.mkt);t.value=d.incoming;renderTabs();renderHint();return}
+ if(k==='repsku')S.rep.sku=v;else if(k==='repon')S.rep.on=v;
+  else if(k==='split'){S.split=v;render()}
+ else if(k==='rq'){S.mail.q=v;S.mail.door=S.o.lines.length===1?'0':'';renderMail()}else if(k==='rdoor'){S.mail.door=v}
+ else if(k==='wq'){S.web.page='cat';S.web.cat='';S.web.q=v;renderWeb()}
+ else if(k==='ft'){$('#fp').disabled=v!=='f'}
+ else if(k.startsWith('p_')){S.pick.f[k.slice(2)]=v;picker()}
+ else if(k==='cutc'){const[c,col]=t.dataset.v.split(':');S.cd.sel[c]=t.checked?col:null;cutDialog()}
+ else if(k.startsWith('cut_')){const[a,b2]=k.slice(4).split('');S.cd[a][b2]=b2==='f'?+v:v}
+ else if(k==='setqty'){const r=d.rows.find(x=>x.id===S.sel),s=d.sets[r.set];s.qty=Math.max(1,parseInt(v,10)||1);d.rows.forEach(x=>{if(x.set===s.n&&x.role==='door')x.qty=x.per*s.qty});touch();renderPage()}
+ else if(k==='mkt'){d.mkt=v;d.incoming=fullNo(d.incoming,v);renderTabs();if(d.address===HOOKADDR)d.address='';touch();renderPage()}
+ else if(k==='schema'){d.schema=v;touch();renderPage()}
+ else if(k==='nomsg'){d.nomsg=v;touch();renderHint()}});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.i,d=S.doc;if(k==='repsku')S.rep.sku=t.value;
+ if(!d||!['incoming','address','phone','email','customer'].includes(k))return;d[k]=t.value;touch();
+ if(k==='customer'){d.phone='';const c=S.cust.find(c=>norm(c.name)===norm(t.value));$('[data-i=phone]').value=c?c.phone:'';$('#sug').innerHTML=sugHTML()}renderTabs();renderHint()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.i==='repsku'){S.rep.sku=e.target.value;runReport()}if(e.key==='Escape')closeM()});
+init('beginner',1000+Math.floor(Math.random()*9000));
+
+</script>

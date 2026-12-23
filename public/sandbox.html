@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1C Training Sandbox · United Porte Employee Portal</title>
+<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css"><link rel="stylesheet" href="css/portal.css">
+</head>
+<body class="app-page">
+<div class="app-bar"><span class="small muted" data-i18n="p_app_note"></span><span class="spacer"></span><span class="small muted" id="saveState" role="status"></span></div>
+<iframe id="app" class="app-frame" title="sandbox"></iframe>
+<script type="module">
+  import { hostApp } from './js/portal/host.js';
+  hostApp('sandbox');
+</script>
+</body>
+</html>

@@ -21,7 +21,7 @@ function verifyPassword(pw, stored) {
 
 function publicUser(u) {
   if (!u) return null;
-  return { id: u.id, username: u.username, name: u.name, roles: u.roles.split(',').filter(Boolean), active: !!u.active };
+  return { id: u.id, username: u.username, name: u.name, roles: u.roles.split(',').filter(Boolean), active: !!u.active, owner: !!u.owner };
 }
 
 function createSession(userId) {

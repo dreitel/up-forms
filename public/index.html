@@ -2,53 +2,37 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UP Forms · United Porte</title>
-<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css">
+<title>Home · United Porte Employee Portal</title>
+<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css"><link rel="stylesheet" href="css/portal.css">
 </head>
 <body>
 <main>
-  <div class="page-head"><div><h1 data-i18n="hub_title"></h1><div class="muted" data-i18n="hub_sub"></div></div></div>
-
-  <div class="hub-grid" style="margin-bottom:26px">
-    <a class="hub-card" href="forms/refund/new">
-      <span style="font-size:28px">💵</span>
-      <h3 style="margin:0" data-i18n="form_refund"></h3>
-      <span class="muted small" data-i18n="form_refund_desc"></span>
-    </a>
-    <div class="hub-card soon"><span style="font-size:28px">📦</span><h3 style="margin:0" data-i18n="form_soon_1"></h3><span class="small muted" data-i18n="soon"></span></div>
-    <div class="hub-card soon"><span style="font-size:28px">🧾</span><h3 style="margin:0" data-i18n="form_soon_2"></h3><span class="small muted" data-i18n="soon"></span></div>
-    <div class="hub-card soon"><span style="font-size:28px">🏷️</span><h3 style="margin:0" data-i18n="form_soon_3"></h3><span class="small muted" data-i18n="soon"></span></div>
-  </div>
-
-  <div class="stat-row" id="stats"></div>
-
-  <div class="card">
-    <h2 data-i18n="my_requests"></h2>
-    <div class="table-wrap"><table class="list">
-      <thead><tr><th data-i18n="col_ref"></th><th data-i18n="col_date"></th><th data-i18n="col_customer"></th><th data-i18n="col_invoice"></th>
-        <th class="num" data-i18n="col_paid"></th><th class="num" data-i18n="col_refund"></th><th data-i18n="col_status"></th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table></div>
-    <div id="empty" class="empty hidden" data-i18n="no_requests"></div>
-  </div>
+  <div class="hero"><div><h1 id="hello"></h1><div class="muted" data-i18n="p_home_sub"></div></div></div>
+  <div class="hub-grid" id="tools"></div>
+  <div id="linkWrap" class="hidden"><h2 class="section" data-i18n="p_links"></h2><div class="hub-grid" id="links"></div></div>
 </main>
 <script type="module">
-  import { boot, api, t, esc, onLang } from './js/core.js';
-  import { listRowsHTML } from './js/refund-view.js';
-  await boot({ active: 'home' });
-  const [{ submissions }, { mine }] = await Promise.all([api('/api/submissions?scope=mine'), api('/api/stats')]);
+  import { boot, api, t, esc, onLang, portal, TRAINING } from './js/core.js';
+  import { MODULES } from './js/portal/rules.mjs';
+  const user = await boot({ active: 'home' });
+  const mine = {};
+  const has = id => portal.modules.includes(id);
+  const stats = has('refunds') ? await api('/api/stats') : {};
   function render() {
-    const stats = [['pending_approval', 'stat_pending'], ['needs_info', 'stat_needs_info'], ['approved', 'stat_approved'], ['processed', 'stat_processed']];
-    document.getElementById('stats').innerHTML = stats.map(([k, l]) => `<div class="stat"><span class="muted small">${esc(t(l))}</span><b>${mine[k] || 0}</b></div>`).join('');
-    document.getElementById('rows').innerHTML = listRowsHTML(submissions, ['ref', 'date', 'customer', 'invoice', 'paid', 'refund', 'status']);
-    document.getElementById('empty').classList.toggle('hidden', submissions.length > 0);
+    mine.refunds = t('p_prog_refunds', { n: Object.values(stats.mine || {}).reduce((a, b) => a + b, 0) });
+    document.getElementById('hello').textContent = t('p_hello', { name: user.name });
+    const card = (href, icon, title, desc, foot, extra = '') => `<a class="hub-card" href="${esc(href)}" ${extra}><span class="tile-icon" aria-hidden="true">${icon}</span><h3>${esc(title)}</h3><span class="muted small">${esc(desc)}</span>${foot ? `<span class="tile-foot">${esc(foot)}</span>` : ''}</a>`;
+    const tools = MODULES.filter(m => has(m.id) && !TRAINING.includes(m.id)).map(m => card(m.href, m.icon, t('nav_' + m.id), t('p_desc_' + m.id), mine[m.id]));
+    const training = TRAINING.filter(has);
+    if (training.length) tools.unshift(card('training', '🎓', t('nav_training'), t('p_desc_training'), training.map(id => t('nav_' + id)).join(' · ')));
+    if (portal.report) tools.push(card('reports', '📈', t('nav_reports'), t('p_desc_reports'), ''));
+    tools.push(card('users', '⚙️', t('nav_users'), t(portal.report ? 'p_desc_settings' : 'p_desc_account'), ''));
+    tools.push(`<div class="hub-card soon"><span class="tile-icon" aria-hidden="true">＋</span><h3>${esc(t('p_more'))}</h3><span class="muted small">${esc(t('p_more_desc'))}</span></div>`);
+    document.getElementById('tools').innerHTML = tools.join('');
+    document.getElementById('linkWrap').classList.toggle('hidden', !portal.links.length);
+    document.getElementById('links').innerHTML = portal.links.map(l => card(l.url, '🔗', l.title, l.desc, '', 'target="_blank" rel="noopener noreferrer"')).join('');
   }
   render(); onLang(render);
-  document.getElementById('rows').onclick = e => {
-    const tr = e.target.closest('tr[data-id]'); if (!tr) return;
-    const s = submissions.find(x => x.id == tr.dataset.id);
-    location.href = s.status === 'needs_info' ? `forms/refund/new?id=${s.id}` : `forms/refund/view?id=${s.id}`;
-  };
 </script>
 </body>
 </html>

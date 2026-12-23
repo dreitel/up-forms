@@ -64,6 +64,38 @@ db.exec(`
     note          TEXT,
     created_at    TEXT NOT NULL DEFAULT (datetime('now'))
   );
+
+  CREATE TABLE IF NOT EXISTS portal_state (
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    app        TEXT NOT NULL,
+    data       TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, app)
+  );
+
+  -- Gradebook: one row per graded attempt. Any future tool can write here.
+  CREATE TABLE IF NOT EXISTS results (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    source   TEXT NOT NULL,
+    item_id  TEXT NOT NULL,
+    item     TEXT NOT NULL,
+    pct      INTEGER NOT NULL,
+    passed   INTEGER NOT NULL,
+    detail   TEXT NOT NULL,
+    taken_at TEXT NOT NULL,
+    UNIQUE (user_id, source, item_id, taken_at)
+  );
+
+  CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `);
+
+// Columns added after the first UP Forms release.
+const userCols = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
+if (!userCols.includes('owner')) {
+  db.exec('ALTER TABLE users ADD COLUMN owner INTEGER NOT NULL DEFAULT 0');
+  db.exec(`UPDATE users SET owner = 1 WHERE id = (SELECT MIN(id) FROM users WHERE roles LIKE '%admin%' AND active = 1)`);
+}
+if (!userCols.includes('last_seen')) db.exec('ALTER TABLE users ADD COLUMN last_seen TEXT');
 
 module.exports = { db, DATA_DIR, UPLOAD_DIR: path.join(DATA_DIR, 'uploads') };

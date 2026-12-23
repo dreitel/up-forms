@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slide decks · United Porte Employee Portal</title>
+<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css"><link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+<main>
+  <div class="page-head"><div><h1 data-i18n="p_decks_title"></h1><div class="muted" id="count"></div></div><span class="spacer"></span>
+    <select class="input" id="cat" style="width:auto"></select></div>
+  <div id="viewer" class="card hidden">
+    <div class="row" style="margin-bottom:10px"><h2 id="vTitle" style="margin:0"></h2><span class="spacer"></span>
+      <a class="btn btn-sm" id="vOpen" target="_blank" rel="noopener" data-i18n="p_open_slides"></a>
+      <button class="btn btn-sm btn-primary" id="vDone" type="button"></button>
+      <button class="btn btn-sm" id="vClose" type="button" data-i18n="close"></button></div>
+    <iframe id="vFrame" class="deck-frame" allowfullscreen></iframe>
+  </div>
+  <div class="deck-grid" id="list"></div>
+</main>
+<script type="module">
+  import { boot, api, t, esc, onLang, toast } from './js/core.js';
+  await boot({ active: 'decks', module: 'decks' });
+  const [{ decks }, saved] = await Promise.all([api('/api/portal/catalog'), api('/api/portal/state/decks')]);
+  const done = saved.data?.done || {};
+  const $ = id => document.getElementById(id);
+  let open = null, filter = '';
+  function render() {
+    $('count').textContent = t('p_prog_decks', { n: decks.filter(d => done[d.id]).length, total: decks.length });
+    $('cat').innerHTML = [''].concat([...new Set(decks.map(d => d.cat))]).map(c => `<option value="${esc(c)}" ${c === filter ? 'selected' : ''}>${esc(c || t('p_all_topics'))}</option>`).join('');
+    $('list').innerHTML = decks.filter(d => !filter || d.cat === filter).map(d => `<button type="button" class="deck ${done[d.id] ? 'done' : ''}" data-id="${d.id}">
+      <span class="deck-n">${done[d.id] ? '✓' : d.n}</span><span><b>${esc(d.title)}</b><span class="muted small">${esc(d.desc)}</span><span class="tag">${esc(d.cat)}</span></span></button>`).join('');
+    $('viewer').classList.toggle('hidden', !open);
+    if (open) { $('vTitle').textContent = `${open.n}. ${open.title}`; $('vOpen').href = open.url; $('vDone').textContent = t(done[open.id] ? 'p_unmark' : 'p_mark_done'); }
+  }
+  $('list').onclick = e => {
+    const b = e.target.closest('[data-id]'); if (!b) return;
+    open = decks.find(d => d.id === b.dataset.id);
+    $('vFrame').src = open.url.replace(/\/edit.*$/, '/preview');
+    render(); $('viewer').scrollIntoView({ behavior: 'smooth' });
+  };
+  $('vClose').onclick = () => { open = null; $('vFrame').src = 'about:blank'; render(); };
+  $('vDone').onclick = async () => {
+    const id = open.id, was = done[id];
+    if (was) delete done[id]; else done[id] = new Date().toISOString();
+    render();
+    $('vDone').disabled = true;
+    try { await api('/api/portal/state/decks', { method: 'PUT', body: { data: { done } } }); }
+    catch { if (was) done[id] = was; else delete done[id]; render(); toast(t('p_not_saved'), 4000); }
+    finally { $('vDone').disabled = false; }
+  };
+  $('cat').onchange = e => { filter = e.target.value; render(); };
+  render(); onLang(render);
+</script>
+</body>
+</html>

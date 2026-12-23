@@ -3,12 +3,17 @@
 // (js/forms/refund-schema.mjs), but stores everything in this browser's IndexedDB.
 // Nothing is shared between browsers or people. For real use, run the Node server.
 import * as refund from './forms/refund-schema.mjs';
+import * as rules from './portal/rules.mjs';
 
 const FORMS = { [refund.type]: refund };
+const appRoot = new URL('../app/', import.meta.url);
+let catalogCache = null;
+const catalog = async () => (catalogCache ||= await (await fetch(new URL('catalog.json', appRoot))).json());
 const STATUSES = ['pending_approval', 'needs_info', 'rejected', 'approved', 'processed'];
 const SESSION_KEY = 'up_demo_session';
 const SEED = [
   ['admin', 'CEO / Admin', ['admin'], 'UnitedPorte!admin'],
+  ['lead', 'Team Lead', ['moderator'], 'UnitedPorte!lead'],
   ['accounting', 'Accounting', ['accountant'], 'UnitedPorte!acct'],
   ['staff', 'Sales Staff', ['staff'], 'UnitedPorte!staff'],
 ];
@@ -66,13 +71,19 @@ async function load() {
     for (const [username, name, roles, pw] of SEED) {
       state.users.push({ id: ++state.seq.user, username, name, roles, active: true, password_hash: await hashPassword(pw) });
     }
+  }
+  // Fields added after the first UP Forms release.
+  if (!state.results) {
+    Object.assign(state, { results: [], portal: {}, access: {}, links: [] });
+    const first = state.users.find(u => u.roles.includes('admin'));
+    if (first) first.owner = true;
     await save();
   }
   return state;
 }
 const save = () => kvPut('state', state);
 const now = () => new Date().toISOString();
-const pub = u => ({ id: u.id, username: u.username, name: u.name, roles: [...u.roles], active: u.active });
+const pub = u => ({ id: u.id, username: u.username, name: u.name, roles: [...u.roles], active: u.active, owner: !!u.owner });
 
 // ---------- responses ----------
 class HttpError extends Error { constructor(status, data) { super(data.error); this.status = status; this.data = data; } }
@@ -148,11 +159,61 @@ function parseData(form) { try { return JSON.parse(form.get('data') || '{}'); } 
 const getSub = id => state.submissions.find(s => s.id === Number(id));
 
 // ---------- routes ----------
+const requireModule = id => {
+  const u = requireAuth();
+  if (!rules.canUse(u, id, state.access)) fail(403, 'forbidden');
+  return u;
+};
+const requireCheck = check => { const u = requireAuth(); if (!check(u)) fail(403, 'forbidden'); return u; };
+const cleanRoles = roles => (Array.isArray(roles) ? roles.filter(x => rules.ROLES.includes(x)) : null);
+const appUser = m => (rules.APPS.includes(m[1]) ? requireModule(m[1]) : fail(404, 'not_found'));
+const settingsBody = () => ({ access: rules.accessMap(state.access), links: state.links });
+
 const routes = [
+  ['GET', /^\/api\/portal\/me$/, () => {
+    const u = requireAuth();
+    return { modules: rules.MODULES.filter(m => rules.canUse(u, m.id, state.access)).map(m => m.id), links: rules.linksFor(u, state.links), admin: rules.isAdmin(u), report: rules.canReport(u) };
+  }],
+  ['GET', /^\/api\/portal\/catalog$/, async () => {
+    const u = requireAuth(), c = await catalog();
+    return { academy: rules.canUse(u, 'academy', state.access) ? c.academy : [], decks: rules.canUse(u, 'decks', state.access) ? c.decks : [] };
+  }],
+  ['GET', /^\/api\/portal\/state\/(\w+)$/, ({ m }) => ({ data: state.portal[`${appUser(m).id}:${m[1]}`] ?? null })],
+  ['PUT', /^\/api\/portal\/state\/(\w+)$/, async ({ body, m }) => {
+    const u = appUser(m), app = m[1], data = body?.data;
+    if (data === null || typeof data !== 'object') bad('validation');
+    state.portal[`${u.id}:${app}`] = data;
+    for (const r of rules.deriveResults(app, data, await catalog())) {
+      if (!state.results.some(x => x.user_id === u.id && x.source === app && x.item_id === r.item_id && x.taken_at === r.taken_at)) state.results.push({ user_id: u.id, source: app, ...r });
+    }
+    await save();
+    return { ok: true };
+  }],
+  ['GET', /^\/api\/portal\/report$/, async () => {
+    requireCheck(rules.canReport);
+    const c = await catalog(), decks = {};
+    state.users.forEach(u => { const d = state.portal[`${u.id}:decks`]; if (d) decks[u.id] = Object.keys(d.done || {}).filter(id => c.decks.some(x => x.id === id)); });
+    return {
+      users: [...state.users].sort((a, b) => a.name.localeCompare(b.name)).map(u => ({ ...pub(u), last_seen: u.last_seen })),
+      results: state.results, decks,
+      refunds: [...state.submissions].reverse().map(s => ({ ref: s.ref, status: s.status, user_id: s.created_by, created_at: s.created_at, customer_name: s.data.customer_name, invoice_no: s.data.invoice_no, refund_amount: s.data.refund_amount })),
+      totals: { academy: c.academy.filter(i => /^m\d/.test(i.id)).length, decks: c.decks.length },
+    };
+  }],
+  ['GET', /^\/api\/portal\/settings$/, () => { requireCheck(rules.isAdmin); return settingsBody(); }],
+  ['PUT', /^\/api\/portal\/settings$/, async ({ body }) => {
+    requireCheck(rules.isAdmin);
+    if (body?.access) state.access = rules.cleanAccess(body.access);
+    if (body?.links) state.links = rules.cleanLinks(body.links);
+    await save();
+    return settingsBody();
+  }],
+
   ['POST', /^\/api\/login$/, async ({ body }) => {
     const u = state.users.find(x => x.username.toLowerCase() === String(body?.username || '').toLowerCase() && x.active);
     if (!u || !(await verifyPassword(String(body?.password || ''), u.password_hash))) fail(401, 'invalid_credentials');
     localStorage.setItem(SESSION_KEY, String(u.id));
+    u.last_seen = now(); await save();
     return { user: pub(u) };
   }],
   ['POST', /^\/api\/logout$/, () => { localStorage.removeItem(SESSION_KEY); return { ok: true }; }],
@@ -165,26 +226,32 @@ const routes = [
     return { ok: true };
   }],
 
-  ['GET', /^\/api\/users$/, () => { requireRole('admin'); return { users: [...state.users].sort((a, b) => a.name.localeCompare(b.name)).map(pub) }; }],
+  ['GET', /^\/api\/users$/, () => { requireCheck(rules.canManageTeam); return { users: [...state.users].sort((a, b) => a.name.localeCompare(b.name)).map(pub) }; }],
   ['POST', /^\/api\/users$/, async ({ body }) => {
-    requireRole('admin');
+    const me = requireCheck(rules.canManageTeam);
     const { username, name, password, roles } = body || {};
-    const r = (Array.isArray(roles) ? roles : []).filter(x => ['staff', 'admin', 'accountant'].includes(x));
+    const r = cleanRoles(roles) || [];
     if (!username || !name || String(password || '').length < 8 || !r.length) bad('invalid_user');
+    const why = rules.userChangeError(me, null, { roles: r });
+    if (why) fail(403, why);
     if (state.users.some(u => u.username.toLowerCase() === String(username).trim().toLowerCase())) bad('username_taken');
     const u = { id: ++state.seq.user, username: String(username).trim(), name: String(name).trim(), roles: r, active: true, password_hash: await hashPassword(password) };
     state.users.push(u); await save();
     return { user: pub(u) };
   }],
   ['PATCH', /^\/api\/users\/(\d+)$/, async ({ body, m }) => {
-    const me = requireRole('admin');
+    const me = requireCheck(rules.canManageTeam);
     const u = state.users.find(x => x.id === Number(m[1])) || fail(404, 'not_found');
     const { name, roles, active, password } = body || {};
-    if (u.id === me.id && (active === false || (Array.isArray(roles) && !roles.includes('admin')))) bad('cannot_demote_self');
+    const r = cleanRoles(roles);
+    if (r && !r.length) bad('invalid_user');
+    if (password && String(password).length < 8) bad('password_too_short');
+    const why = rules.userChangeError(me, pub(u), { roles: r, active });
+    if (why) fail(why === 'cannot_demote_self' ? 400 : 403, why);
     if (name) u.name = String(name).trim();
-    if (Array.isArray(roles)) { const r = roles.filter(x => ['staff', 'admin', 'accountant'].includes(x)); if (!r.length) bad('invalid_user'); u.roles = r; }
+    if (r) u.roles = r;
     if (typeof active === 'boolean') u.active = active;
-    if (password) { if (String(password).length < 8) bad('password_too_short'); u.password_hash = await hashPassword(password); }
+    if (password) u.password_hash = await hashPassword(password);
     await save();
     return { user: pub(u) };
   }],
@@ -217,7 +284,7 @@ const routes = [
     return { submission: await toSubmission(s, true) };
   }],
   ['POST', /^\/api\/submissions$/, async ({ form }) => {
-    const u = requireAuth();
+    const u = requireModule('refunds');
     const f = FORMS[String(form?.get('form_type') || '')] || bad('unknown_form');
     const data = f.sanitize(parseData(form));
     const errors = f.validate(data);

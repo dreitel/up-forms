@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refunds · United Porte Employee Portal</title>
+<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css"><link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+<main>
+  <div class="page-head"><div><h1 data-i18n="form_refund"></h1><div class="muted" data-i18n="form_refund_desc"></div></div></div>
+
+  <div class="row" style="margin-bottom:22px"><a class="btn btn-primary" href="forms/refund/new" data-i18n="nav_new_refund"></a></div>
+
+  <div class="stat-row" id="stats"></div>
+
+  <div class="card">
+    <h2 data-i18n="my_requests"></h2>
+    <div class="table-wrap"><table class="list">
+      <thead><tr><th data-i18n="col_ref"></th><th data-i18n="col_date"></th><th data-i18n="col_customer"></th><th data-i18n="col_invoice"></th>
+        <th class="num" data-i18n="col_paid"></th><th class="num" data-i18n="col_refund"></th><th data-i18n="col_status"></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div id="empty" class="empty hidden" data-i18n="no_requests"></div>
+  </div>
+</main>
+<script type="module">
+  import { boot, api, t, esc, onLang } from './js/core.js';
+  import { listRowsHTML } from './js/refund-view.js';
+  await boot({ active: 'refunds', module: 'refunds' });
+  const [{ submissions }, { mine }] = await Promise.all([api('/api/submissions?scope=mine'), api('/api/stats')]);
+  function render() {
+    const stats = [['pending_approval', 'stat_pending'], ['needs_info', 'stat_needs_info'], ['approved', 'stat_approved'], ['processed', 'stat_processed']];
+    document.getElementById('stats').innerHTML = stats.map(([k, l]) => `<div class="stat"><span class="muted small">${esc(t(l))}</span><b>${mine[k] || 0}</b></div>`).join('');
+    document.getElementById('rows').innerHTML = listRowsHTML(submissions, ['ref', 'date', 'customer', 'invoice', 'paid', 'refund', 'status']);
+    document.getElementById('empty').classList.toggle('hidden', submissions.length > 0);
+  }
+  render(); onLang(render);
+  document.getElementById('rows').onclick = e => {
+    const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+    const s = submissions.find(x => x.id == tr.dataset.id);
+    location.href = s.status === 'needs_info' ? `forms/refund/new?id=${s.id}` : `forms/refund/view?id=${s.id}`;
+  };
+</script>
+</body>
+</html>

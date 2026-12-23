@@ -29,7 +29,9 @@ await waitFor(`http://localhost:4173${BASE}login`);
 let failed = 0;
 for (const [tag, url] of [['server', 'http://localhost:3312/'], ['pages', `http://localhost:4173${BASE}`]]) {
   console.log(`\n▶ ${tag}`);
-  const r = spawnSync(process.execPath, ['test/e2e/e2e.mjs'], { cwd: ROOT, env: { ...process.env, E2E_URL: url, E2E_TAG: tag }, stdio: 'inherit' });
-  if (r.status) failed++;
+  for (const file of ['test/e2e/e2e.mjs', 'test/e2e/portal.mjs']) {
+    const r = spawnSync(process.execPath, [file], { cwd: ROOT, env: { ...process.env, E2E_URL: url, E2E_TAG: tag }, stdio: 'inherit' });
+    if (r.status) failed++;
+  }
 }
 process.exit(failed ? 1 : 0);

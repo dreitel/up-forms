@@ -1,3 +1,4 @@
+import { PORTAL } from './portal/strings.js';
 // English / Russian dictionary for every screen of UP Forms.
 // Add a key in both languages; use {name} placeholders for values.
 export const DICT = {
@@ -221,3 +222,6 @@ export const DICT = {
     toast_saved: 'Сохранено.', change_my_password: 'Сменить мой пароль', current_password: 'Текущий пароль', new_password: 'Новый пароль',
   },
 };
+
+Object.assign(DICT.en, PORTAL.en);
+Object.assign(DICT.ru, PORTAL.ru);

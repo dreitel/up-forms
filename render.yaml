@@ -1,0 +1,14 @@
+# Render.com blueprint. The disk keeps accounts, grades and refunds between deploys.
+services:
+  - type: web
+    name: unitedporte-portal
+    runtime: docker
+    plan: starter
+    healthCheckPath: /login
+    disk:
+      name: portal-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: UP_ADMIN_PASSWORD
+        sync: false

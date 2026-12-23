@@ -40,5 +40,8 @@ for (const file of walk(OUT).filter(f => f.endsWith('.html'))) {
   writeFileSync(file, html.replace('<base href="/">', `<base href="${BASE}"><meta name="up-static" content="1">`));
   pages++;
 }
+// The training apps. The server only sends them to signed-in people; in this public demo they are open files.
+mkdirSync(join(OUT, 'app'), { recursive: true });
+for (const f of readdirSync(join(ROOT, 'portal-content'))) cpSync(join(ROOT, 'portal-content', f), join(OUT, 'app', f));
 writeFileSync(join(OUT, '.nojekyll'), '');
 console.log(`Built ${pages} pages into ${OUT} for base ${BASE}`);

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports · United Porte Employee Portal</title>
+<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css"><link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+<main>
+  <div class="page-head"><div><h1 data-i18n="p_reports_title"></h1><div class="muted" data-i18n="p_reports_sub"></div></div><span class="spacer"></span>
+    <input class="input" id="q" style="width:220px"><button class="btn" id="csv" type="button" data-i18n="p_export"></button></div>
+  <div class="stat-row" id="stats"></div>
+  <div class="card"><div class="table-wrap"><table class="list"><thead id="head"></thead><tbody id="rows"></tbody></table></div></div>
+  <div class="card hidden" id="detail"></div>
+  <div class="card"><h2 data-i18n="p_refund_log"></h2><div class="table-wrap"><table class="list"><thead id="rHead"></thead><tbody id="rRows"></tbody></table></div></div>
+</main>
+<script type="module">
+  import { boot, api, t, esc, onLang, money, fmtDate, statusBadge } from './js/core.js';
+  await boot({ active: 'reports', report: true });
+  const data = await api('/api/portal/report');
+  const $ = id => document.getElementById(id);
+  let selected = null;
+  const avg = a => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null);
+  const latest = list => Object.values(Object.fromEntries([...list].sort((a, b) => a.taken_at.localeCompare(b.taken_at)).map(r => [r.item_id, r])));
+  function person(u) {
+    const r = data.results.filter(x => x.user_id === u.id);
+    const ac = latest(r.filter(x => x.source === 'academy'));
+    const mods = ac.filter(x => /^m\d/.test(x.item_id)), sb = r.filter(x => x.source === 'sandbox'), rf = data.refunds.filter(x => x.user_id === u.id);
+    const test = id => ac.find(x => x.item_id === id)?.pct ?? null;
+    return { u, results: r, refunds: rf, modules: mods.filter(x => x.passed).length, quiz: avg(mods.map(x => x.pct)), mid: test('mid'), final: test('final'),
+      orders: sb.length, orderAvg: avg(sb.map(x => x.pct)), decks: (data.decks[u.id] || []).length, nRefunds: rf.length, last: u.last_seen };
+  }
+  const pc = v => (v == null ? '—' : v + '%');
+  const COLS = [
+    ['p_person', p => p.u.name], ['p_modules', p => `${p.modules}/${data.totals.academy}`], ['p_quiz', p => pc(p.quiz)], ['p_mid', p => pc(p.mid)], ['p_final', p => pc(p.final)],
+    ['p_orders', p => p.orders], ['p_order_avg', p => pc(p.orderAvg)], ['p_decks_col', p => `${p.decks}/${data.totals.decks}`], ['p_refunds_col', p => p.nRefunds], ['p_last', p => (p.last ? fmtDate(p.last) : '—')],
+  ];
+  const people = () => data.users.filter(u => u.active).map(person).filter(p => p.u.name.toLowerCase().includes($('q').value.trim().toLowerCase()));
+  function render() {
+    $('q').placeholder = t('p_search');
+    const all = data.users.filter(u => u.active).map(person);
+    const waiting = data.refunds.filter(r => r.status === 'pending_approval').length;
+    $('stats').innerHTML = [['p_people', all.length], ['p_quiz', pc(avg(all.map(p => p.quiz).filter(v => v != null)))], ['p_order_avg', pc(avg(all.map(p => p.orderAvg).filter(v => v != null)))], ['stat_pending', waiting]]
+      .map(([k, v]) => `<div class="stat"><span class="muted small">${esc(t(k))}</span><b>${esc(v)}</b></div>`).join('');
+    $('head').innerHTML = '<tr>' + COLS.map(([k]) => `<th>${esc(t(k))}</th>`).join('') + '</tr>';
+    $('rows').innerHTML = people().map(p => `<tr data-id="${p.u.id}" tabindex="0">` + COLS.map(([, f], i) => `<td>${i ? '' : '<b>'}${esc(f(p))}${i ? '' : '</b>'}</td>`).join('') + '</tr>').join('');
+    $('rHead').innerHTML = '<tr>' + ['col_ref', 'col_by', 'col_customer', 'col_invoice', 'col_refund', 'col_status'].map(k => `<th>${esc(t(k))}</th>`).join('') + '</tr>';
+    const name = id => data.users.find(u => u.id === id)?.name || '—';
+    $('rRows').innerHTML = data.refunds.map(r => `<tr><td>${esc(r.ref)}</td><td>${esc(name(r.user_id))}</td><td>${esc(r.customer_name)}</td><td>${esc(r.invoice_no)}</td><td>${esc(money(r.refund_amount))}</td><td>${statusBadge(r.status)}</td></tr>`).join('') || `<tr><td colspan="6" class="muted">${esc(t('no_requests'))}</td></tr>`;
+    detail();
+  }
+  function detail() {
+    const u = data.users.find(x => x.id === selected);
+    $('detail').classList.toggle('hidden', !u);
+    if (!u) return;
+    const p = person(u);
+    const rows = [...p.results].sort((a, b) => b.taken_at.localeCompare(a.taken_at)).map(r => `<tr><td>${esc(fmtDate(r.taken_at, true))}</td><td>${esc(t('nav_' + r.source))}</td><td>${esc(r.item)}</td><td>${esc(r.pct)}%</td>
+      <td>${esc(t(r.passed ? 'p_passed' : 'p_failed'))}</td><td class="small">${r.detail.missed?.length ? `<details><summary>${esc(t('p_missed', { n: r.detail.missed.length }))}</summary>${r.detail.missed.map(m => `<div>${esc(m)}</div>`).join('')}</details>` : '—'}</td></tr>`).join('');
+    $('detail').innerHTML = `<h2>${esc(u.name)}</h2>` + (rows ? `<div class="table-wrap"><table class="list"><thead><tr>${['p_when', 'p_tool', 'p_item', 'p_score', 'col_status', 'p_missed_col'].map(k => `<th>${esc(t(k))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="muted">${esc(t('p_no_results'))}</div>`);
+  }
+  const pick = e => { const tr = e.target.closest('tr[data-id]'); if (!tr) return; selected = Number(tr.dataset.id); detail(); $('detail').scrollIntoView({ behavior: 'smooth' }); };
+  $('rows').onclick = pick;
+  $('rows').onkeydown = e => { if (e.key === 'Enter') pick(e); };
+  $('q').oninput = render;
+  $('csv').onclick = () => {
+    // A leading =, +, - or @ would run as a formula in Excel, so it is quoted off.
+    const cell = v => { let s = String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replaceAll('"', '""') + '"'; };
+    const lines = [COLS.map(([k]) => cell(t(k))).join(',')].concat(people().map(p => COLS.map(([, f]) => cell(f(p))).join(',')));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv' }));
+    a.download = 'united-porte-training-report.csv'; a.click(); URL.revokeObjectURL(a.href);
+  };
+  render(); onLang(render);
+</script>
+</body>
+</html>

@@ -1,6 +1,35 @@
-# UP Forms — United Porte company forms
+# United Porte Employee Portal
 
-The first module of United Porte's everyday forms and approvals system: **Money Refund Requests**. It is a digital version of *Refund_Request_Form_9*, with on-device invoice reading, Admin/CEO approval and an Accounting portal.
+One sign-in for United Porte staff: UP Academy, the 1C Training Sandbox, the 2027 slide decks and Money Refund Requests, with a team report and permission settings.
+
+## Roles
+
+| Role | Can do |
+|---|---|
+| Staff | Training tools, decks, send refund requests |
+| Moderator | Also: team report, add employees, reset or disable staff accounts |
+| Accountant | Also: process approved refunds |
+| Admin / CEO | Also: approve refunds, change roles (except Admin), choose who opens each tool, add links |
+| Owner (first admin) | Also: make and remove admins. Nobody else can change this account |
+
+## Put it online
+
+It needs a server that runs Node or Docker and has a disk that survives restarts.
+
+1. Render: *New → Blueprint*, pick the repository, and enter `UP_ADMIN_PASSWORD` (10 characters or more). `render.yaml` does the rest.
+2. Any other host: `docker build -t portal . && docker run -p 3000:3000 -v portal-data:/data -e UP_ADMIN_PASSWORD=... portal`, behind HTTPS.
+
+In production only the owner account (`admin`) is created. Add everyone else under *Settings*. Back up the data folder.
+
+## Training tools
+
+`scripts/import-training.py` rebuilds `portal-content/` from new copies of the Academy, sandbox and training page. Each person's progress is saved on the server, and grades appear under *Reports*. Grades are calculated in the browser, so treat them as training records, not proof.
+
+---
+
+# Refund requests
+
+It is a digital version of *Refund_Request_Form_9*, with on-device invoice reading, Admin/CEO approval and an Accounting portal.
 
 ## How a refund moves through the system
 
@@ -88,7 +117,7 @@ Every form shares users, roles, the approval workflow, attachments, history and 
 1. Create `public/js/forms/<name>-schema.mjs` exporting `type, prefix, title, sanitize, validate, summary`. Use `refund-schema.mjs` as the template.
 2. Register it in `server/forms/index.js` and in `FORMS` in `public/js/demo-api.js`.
 3. Add its pages under `public/forms/<name>/` and its strings to `public/js/i18n.js` (both `en` and `ru`).
-4. Replace the matching "Coming soon" card on `public/index.html`.
+4. For a whole new tool, add it to `MODULES` in `public/js/portal/rules.mjs`, create its page in `public/`, and add it to `NAV` in `public/js/core.js`.
 
 ## Files
 

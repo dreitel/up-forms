@@ -7,6 +7,8 @@ const multer = require('multer');
 const { db, UPLOAD_DIR } = require('./db');
 const auth = require('./auth');
 const { FORMS, getForm } = require('./forms');
+const portal = require('./portal');
+const rules = require('../public/js/portal/rules.mjs');
 
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = path.join(__dirname, '..');
@@ -14,6 +16,8 @@ const NM = path.join(ROOT, 'node_modules');
 
 const app = express();
 app.disable('x-powered-by');
+// Behind a hosting provider's proxy, so the sign-in limit counts each visitor separately.
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 app.use(express.json({ limit: '2mb' }));
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -22,6 +26,11 @@ app.use((req, res, next) => {
   next();
 });
 app.use(auth.loadUser);
+app.use((req, _res, next) => {
+  if (req.user) db.prepare('UPDATE users SET last_seen = ? WHERE id = ?').run(new Date().toISOString(), req.user.id);
+  next();
+});
+app.use(portal.router);
 
 // ---------- helpers ----------
 const STATUSES = ['pending_approval', 'needs_info', 'rejected', 'approved', 'processed'];
@@ -141,16 +150,24 @@ app.post('/api/me/password', auth.requireAuth, (req, res) => {
   res.json({ ok: true });
 });
 
-// ---------- users (admin) ----------
-app.get('/api/users', auth.requireRole('admin'), (_req, res) => {
+// ---------- users ----------
+const manageTeam = (req, res, next) => {
+  if (!req.user) return res.status(401).json({ error: 'not_authenticated' });
+  if (!rules.canManageTeam(req.user)) return res.status(403).json({ error: 'forbidden' });
+  next();
+};
+app.get('/api/users', manageTeam, (_req, res) => {
   res.json({ users: db.prepare('SELECT * FROM users ORDER BY name').all().map(auth.publicUser) });
 });
 
-const VALID_ROLES = ['staff', 'admin', 'accountant'];
-app.post('/api/users', auth.requireRole('admin'), (req, res) => {
+const cleanRoles = roles => (Array.isArray(roles) ? roles.filter(x => rules.ROLES.includes(x)) : null);
+const denied = (res, error) => res.status(403).json({ error });
+app.post('/api/users', manageTeam, (req, res) => {
   const { username, name, password, roles } = req.body || {};
-  const r = (Array.isArray(roles) ? roles : []).filter(x => VALID_ROLES.includes(x));
+  const r = cleanRoles(roles) || [];
   if (!username || !name || String(password || '').length < 8 || !r.length) return bad(res, 'invalid_user');
+  const why = rules.userChangeError(req.user, null, { roles: r });
+  if (why) return denied(res, why);
   try {
     const info = db.prepare('INSERT INTO users (username, name, password_hash, roles) VALUES (?, ?, ?, ?)')
       .run(String(username).trim(), String(name).trim(), auth.hashPassword(password), r.join(','));
@@ -161,24 +178,24 @@ app.post('/api/users', auth.requireRole('admin'), (req, res) => {
   }
 });
 
-app.patch('/api/users/:id', auth.requireRole('admin'), (req, res) => {
+app.patch('/api/users/:id', manageTeam, (req, res) => {
   const u = db.prepare('SELECT * FROM users WHERE id = ?').get(Number(req.params.id));
   if (!u) return res.status(404).json({ error: 'not_found' });
   const { name, roles, active, password } = req.body || {};
-  if (u.id === req.user.id && (active === false || (Array.isArray(roles) && !roles.includes('admin')))) return bad(res, 'cannot_demote_self');
+  const r = cleanRoles(roles);
+  if (r && !r.length) return bad(res, 'invalid_user');
+  if (password && String(password).length < 8) return bad(res, 'password_too_short');
+  const why = rules.userChangeError(req.user, auth.publicUser(u), { roles: r, active });
+  if (why) return why === 'cannot_demote_self' ? bad(res, why) : denied(res, why);
   if (name) db.prepare('UPDATE users SET name = ? WHERE id = ?').run(String(name).trim(), u.id);
-  if (Array.isArray(roles)) {
-    const r = roles.filter(x => VALID_ROLES.includes(x));
-    if (!r.length) return bad(res, 'invalid_user');
-    db.prepare('UPDATE users SET roles = ? WHERE id = ?').run(r.join(','), u.id);
-  }
+  if (r) db.prepare('UPDATE users SET roles = ? WHERE id = ?').run(r.join(','), u.id);
   if (typeof active === 'boolean') {
     db.prepare('UPDATE users SET active = ? WHERE id = ?').run(active ? 1 : 0, u.id);
     if (!active) db.prepare('DELETE FROM sessions WHERE user_id = ?').run(u.id);
   }
   if (password) {
-    if (String(password).length < 8) return bad(res, 'password_too_short');
     db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(auth.hashPassword(password), u.id);
+    if (u.id !== req.user.id) db.prepare('DELETE FROM sessions WHERE user_id = ?').run(u.id);
   }
   res.json({ user: auth.publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(u.id)) });
 });
@@ -226,7 +243,7 @@ app.get('/api/submissions/:id', auth.requireAuth, (req, res) => {
   res.json({ submission: rowToSubmission(row, { full: true }) });
 });
 
-app.post('/api/submissions', auth.requireAuth, uploadFields, (req, res) => {
+app.post('/api/submissions', portal.requireModule('refunds'), uploadFields, (req, res) => {
   const form = getForm(String(req.body.form_type || ''));
   if (!form) { cleanupFiles(req); return bad(res, 'unknown_form'); }
   const raw = parseFormData(req, res); if (!raw) return cleanupFiles(req);
@@ -353,19 +370,25 @@ app.use((err, _req, res, _next) => {
 });
 
 // ---------- first run: seed accounts ----------
+// On a live server only the owner account is created, with a password you choose.
+// The well-known starter accounts exist for local testing only.
 if (db.prepare('SELECT COUNT(*) n FROM users').get().n === 0) {
-  const seed = [
-    ['admin', 'CEO / Admin', 'admin', process.env.UP_ADMIN_PASSWORD || 'UnitedPorte!admin'],
+  const live = process.env.NODE_ENV === 'production';
+  if (live && String(process.env.UP_ADMIN_PASSWORD || '').length < 10) {
+    console.error('Set UP_ADMIN_PASSWORD (10+ characters) before the first start.');
+    process.exit(1);
+  }
+  const owner = [process.env.UP_ADMIN_USERNAME || 'admin', 'CEO / Admin', 'admin', process.env.UP_ADMIN_PASSWORD || 'UnitedPorte!admin'];
+  const seed = live ? [owner] : [owner,
     ['accounting', 'Accounting', 'accountant', process.env.UP_ACCOUNTING_PASSWORD || 'UnitedPorte!acct'],
     ['staff', 'Sales Staff', 'staff', process.env.UP_STAFF_PASSWORD || 'UnitedPorte!staff'],
   ];
-  const ins = db.prepare('INSERT INTO users (username, name, password_hash, roles) VALUES (?, ?, ?, ?)');
-  for (const [u, n, r, p] of seed) ins.run(u, n, auth.hashPassword(p), r);
-  console.log('\nFirst run: created starter accounts (change these passwords in Users):');
-  for (const [u, , r, p] of seed) console.log(`  ${u.padEnd(11)} ${r.padEnd(11)} ${p}`);
+  const ins = db.prepare('INSERT INTO users (username, name, password_hash, roles, owner) VALUES (?, ?, ?, ?, ?)');
+  seed.forEach(([u, n, r, p], i) => ins.run(u, n, auth.hashPassword(p), r, i === 0 ? 1 : 0));
+  console.log(`\nFirst run: created ${seed.map(x => x[0]).join(', ')}.` + (live ? '' : ' Starter passwords are in the README.'));
 }
 
 if (require.main === module) {
-  app.listen(PORT, () => console.log(`\nUP Forms running at http://localhost:${PORT}\n`));
+  app.listen(PORT, () => console.log(`\nEmployee Portal running at http://localhost:${PORT}\n`));
 }
 module.exports = app;

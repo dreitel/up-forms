@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training · United Porte Employee Portal</title>
+<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css"><link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+<main>
+  <div class="page-head"><div><h1 data-i18n="nav_training"></h1><div class="muted" data-i18n="p_desc_training"></div></div></div>
+  <div class="hub-grid" id="tools"></div>
+</main>
+<script type="module">
+  import { boot, api, t, esc, onLang, portal, TRAINING } from './js/core.js';
+  import { MODULES } from './js/portal/rules.mjs';
+  await boot({ active: 'training' });
+  const has = id => portal.modules.includes(id);
+  if (!TRAINING.some(has)) { location.replace('./'); await new Promise(() => {}); }
+  const [cat, academy, sandbox, decks] = await Promise.all([
+    api('/api/portal/catalog'),
+    has('academy') ? api('/api/portal/state/academy') : {},
+    has('sandbox') ? api('/api/portal/state/sandbox') : {},
+    has('decks') ? api('/api/portal/state/decks') : {},
+  ]);
+  function render() {
+    const results = academy.data?.results || {};
+    const mods = cat.academy.filter(i => /^m\d/.test(i.id));
+    const orders = sandbox.data || [];
+    const progress = {
+      academy: t('p_prog_academy', { n: mods.filter(i => results[i.id]?.pass).length, total: mods.length }),
+      sandbox: orders.length ? t('p_prog_sandbox', { n: orders.length, avg: Math.round(orders.reduce((a, o) => a + o.score, 0) / orders.length) }) : t('p_prog_none'),
+      decks: t('p_prog_decks', { n: Object.keys(decks.data?.done || {}).length, total: cat.decks.length }),
+    };
+    document.getElementById('tools').innerHTML = MODULES.filter(m => TRAINING.includes(m.id) && has(m.id)).map(m =>
+      `<a class="hub-card" href="${m.href}"><span class="tile-icon" aria-hidden="true">${m.icon}</span><h3>${esc(t('nav_' + m.id))}</h3><span class="muted small">${esc(t('p_desc_' + m.id))}</span><span class="tile-foot">${esc(progress[m.id])}</span></a>`).join('');
+  }
+  render(); onLang(render);
+</script>
+</body>
+</html>

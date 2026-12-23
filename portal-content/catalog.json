@@ -1,0 +1,278 @@
+{
+ "decks": [
+  {
+   "id": "d01",
+   "n": 1,
+   "cat": "Interior",
+   "title": "Interior Door Fundamentals",
+   "desc": "Door anatomy, components and technical terminology.",
+   "url": "https://docs.google.com/presentation/d/1ZW7Nt0pcpaFC6toXZaKdSYpACffukGwLORPnP6NFfH8/edit"
+  },
+  {
+   "id": "d02",
+   "n": 2,
+   "cat": "Exterior",
+   "title": "Exterior Door Fundamentals",
+   "desc": "Construction, components, insulation and frame systems.",
+   "url": "https://docs.google.com/presentation/d/1sHRb2EDM0g_Sssx-L8f1bm92lPQigEPv87hKxtUItFw/edit"
+  },
+  {
+   "id": "d03",
+   "n": 3,
+   "cat": "Interior",
+   "title": "Interior Door Categories",
+   "desc": "Modern, traditional, shaker, flush, panel and glass doors.",
+   "url": "https://docs.google.com/presentation/d/1FY0BT29z1hVLf06YRpzDh-e3o4I6a0yQy3oygBu3Iyo/edit"
+  },
+  {
+   "id": "d04",
+   "n": 4,
+   "cat": "Handles & hardware",
+   "title": "Door Handles – DND & TUPAI",
+   "desc": "Collections, finishes, functionalities and compatibility.",
+   "url": "https://docs.google.com/presentation/d/1Qg-pei40AK4KJ4AesMcMoXIiuDiRRJbmlMWQ3HDLDSE/edit"
+  },
+  {
+   "id": "d05",
+   "n": 5,
+   "cat": "Interior",
+   "title": "Door Construction & Core Materials",
+   "desc": "Solid wood, engineered wood, solid core and hollow core.",
+   "url": "https://docs.google.com/presentation/d/1-YYzIxARny4zYk-N7RdsY5TrB8Yb6xwkyE5DB1RLAtk/edit"
+  },
+  {
+   "id": "d06",
+   "n": 6,
+   "cat": "Exterior",
+   "title": "VDOM Collections & Model Comparisons",
+   "desc": "Technical specifications, design differences and selling points.",
+   "url": "https://docs.google.com/presentation/d/1_SNsYIYRz3DUdz-QkF0o3DYxGk2LW9n4j87NBI5-2bo/edit"
+  },
+  {
+   "id": "d07",
+   "n": 7,
+   "cat": "Interior",
+   "title": "Door Finishes & Surface Materials",
+   "desc": "Veneer, laminate, painted finishes, durability and maintenance.",
+   "url": "https://docs.google.com/presentation/d/198qrQx9W7753k--5MTsmiHoPA8jKVk-KOdsIxkRiyKk/edit"
+  },
+  {
+   "id": "d08",
+   "n": 8,
+   "cat": "Exterior",
+   "title": "Exterior Door Measurements",
+   "desc": "Rough openings, thresholds, sidelights and transoms.",
+   "url": "https://docs.google.com/presentation/d/11M5K7KcZEg2HhXpxOs5Jv6J0IT0I141dRJu7tyyRTgQ/edit"
+  },
+  {
+   "id": "d09",
+   "n": 9,
+   "cat": "Interior",
+   "title": "Measurements, Rough Openings & Door Swing",
+   "desc": "Door sizes, jamb depth, wall thickness and handing.",
+   "url": "https://docs.google.com/presentation/d/19DSqIDHm6n8bgzFTcXfYoe1m6Aui1nz7OwpeAaeOZXU/edit"
+  },
+  {
+   "id": "d10",
+   "n": 10,
+   "cat": "Handles & hardware",
+   "title": "Locks, Latches & Cylinders",
+   "desc": "Magnetic locks, privacy locks, passage locks and security cylinders.",
+   "url": "https://docs.google.com/presentation/d/1OFVsqb1qjfCHUQcVvZaksd4mXAGCdAvuwxAy76hfONY/edit"
+  },
+  {
+   "id": "d11",
+   "n": 11,
+   "cat": "Interior",
+   "title": "Hinged & Prehung Door Systems",
+   "desc": "Slabs, complete sets, frames, casings and installation.",
+   "url": "https://docs.google.com/presentation/d/1fet2V9ddq8RIaJmYD36TCckfHkcAVRck-YCquU-_H4U/edit"
+  },
+  {
+   "id": "d12",
+   "n": 12,
+   "cat": "Exterior",
+   "title": "Exterior Door Security Systems",
+   "desc": "Multipoint locks, cylinders and security features.",
+   "url": "https://docs.google.com/presentation/d/1L59zN3SjEMne30ovl2Y26BFvybSia-uo9Pr5m_uPH_g/edit"
+  },
+  {
+   "id": "d13",
+   "n": 13,
+   "cat": "Interior",
+   "title": "Sliding, Barn & Bypass Doors",
+   "desc": "Mechanisms, tracks, configurations and hardware.",
+   "url": "https://docs.google.com/presentation/d/1qLInF9MSvfOl7p7WGVocP4yMu1XPVmJNBpd3kC0CAGI/edit"
+  },
+  {
+   "id": "d14",
+   "n": 14,
+   "cat": "New products",
+   "title": "New Arrivals & Low-Budget Doors",
+   "desc": "The CORE & primed doors; specifications, selling points, pricing, compatibility and demonstrations.",
+   "url": "https://docs.google.com/presentation/d/1fxfQawqfQrEJCZ9kdXZMMDL72Ko0x3FgQe0NTLnXxxo/edit"
+  },
+  {
+   "id": "d15",
+   "n": 15,
+   "cat": "Exterior",
+   "title": "Thermal & Weather Performance",
+   "desc": "Thermal breaks, insulation, condensation and weather resistance.",
+   "url": "https://docs.google.com/presentation/d/1hl-ctE1_S7td8gZJL6wZELNVSTT2B-MjQ56WPv7a2oc/edit"
+  },
+  {
+   "id": "d16",
+   "n": 16,
+   "cat": "Interior",
+   "title": "Pocket Door Systems",
+   "desc": "Single and double pocket doors and installation requirements.",
+   "url": "https://docs.google.com/presentation/d/1EcgYaugW4_r8m6mDYaXy0rXIMwYD1suV6L91_zpXjs4/edit"
+  },
+  {
+   "id": "d17",
+   "n": 17,
+   "cat": "Handles & hardware",
+   "title": "Hinges, Frames & Accessories",
+   "desc": "Concealed hinges, jambs, casings, extensions and flush bolts.",
+   "url": "https://docs.google.com/presentation/d/19Cn5Vj6_x3vJYz21n7VHaMDoEO4kWteBD-qI1rVDlO8/edit"
+  },
+  {
+   "id": "d18",
+   "n": 18,
+   "cat": "Interior",
+   "title": "French, Double & Bifold Doors",
+   "desc": "Configurations, functionality and hardware.",
+   "url": "https://docs.google.com/presentation/d/1CCbhnlE4szTHHLEMRokRYE8SEAzR5gSEUC1Ou4r1sEg/edit"
+  },
+  {
+   "id": "d19",
+   "n": 19,
+   "cat": "Exterior",
+   "title": "Pivot Door Systems",
+   "desc": "Mechanisms, structural requirements and installation.",
+   "url": "https://docs.google.com/presentation/d/1oGXbIjda1ksZfSPu6efyX_vF0yxReEQbWphnixyyDLo/edit"
+  },
+  {
+   "id": "d20",
+   "n": 20,
+   "cat": "Interior",
+   "title": "Hidden & Frameless Doors",
+   "desc": "Aluminum frames, concealed hinges and magnetic locks.",
+   "url": "https://docs.google.com/presentation/d/1Iqz-zzVacMpVE55z0hNyLQuPzrLIVTsu9RJ9UxkX1wA/edit"
+  },
+  {
+   "id": "d21",
+   "n": 21,
+   "cat": "Exterior",
+   "title": "Fire-Rated & Hurricane Impact Doors",
+   "desc": "Certifications, performance ratings and approved applications.",
+   "url": "https://docs.google.com/presentation/d/1v-IqE326MJ5l7XVEG1Ff8CoQ4Z5zoouRzEqeqWCApJU/edit"
+  },
+  {
+   "id": "d22",
+   "n": 22,
+   "cat": "Interior",
+   "title": "Glass Interior Doors",
+   "desc": "Glass types, privacy, safety and functionality.",
+   "url": "https://docs.google.com/presentation/d/14TxfN_tCUejJcLuxZ4Qf7yEqtlIM31vdKKl5GUaU1L8/edit"
+  },
+  {
+   "id": "d23",
+   "n": 23,
+   "cat": "Exterior",
+   "title": "Exterior Door Installation & Warranty",
+   "desc": "Canopy requirements, water infiltration and warranty conditions.",
+   "url": "https://docs.google.com/presentation/d/1lP3OF6ejGm11MLbb8YPwyO0Q_Hqo_fzQ_cMd9Sj8G3g/edit"
+  },
+  {
+   "id": "d24",
+   "n": 24,
+   "cat": "Interior",
+   "title": "Hidden vs. Frameless Doors: What Is the Difference?",
+   "desc": "Compare frame visibility, flush-to-wall integration, installation, finishes and suitable applications.",
+   "url": "https://docs.google.com/presentation/d/1SEDZ6yiKPrwlgenKOU_KhXWbEZKb_uU7VpYmaWNkFBQ/edit"
+  },
+  {
+   "id": "d25",
+   "n": 25,
+   "cat": "New products",
+   "title": "Technical Order Accuracy & Troubleshooting",
+   "desc": "Order verification, product compatibility, common mistakes and technical solutions.",
+   "url": "https://docs.google.com/presentation/d/1wBt4EdeVUs2JXajWXrTq8Fvls5hwv0bWfhEBGUHtqd4/edit"
+  }
+ ],
+ "academy": [
+  {
+   "id": "m1",
+   "title": "Company and team"
+  },
+  {
+   "id": "m2",
+   "title": "Door basics and terminology"
+  },
+  {
+   "id": "m3",
+   "title": "Product lines"
+  },
+  {
+   "id": "m4",
+   "title": "Measuring and feasibility"
+  },
+  {
+   "id": "m5",
+   "title": "Pricing and quoting"
+  },
+  {
+   "id": "m6",
+   "title": "Lead times and expectations"
+  },
+  {
+   "id": "m7",
+   "title": "Customers and channels"
+  },
+  {
+   "id": "m8",
+   "title": "Selling skills"
+  },
+  {
+   "id": "m9",
+   "title": "Order entry in 1C"
+  },
+  {
+   "id": "m10",
+   "title": "Payment, credit and fraud"
+  },
+  {
+   "id": "m11",
+   "title": "Delivery, pick-up and receiving"
+  },
+  {
+   "id": "m12",
+   "title": "Returns, exchanges and claims"
+  },
+  {
+   "id": "m13",
+   "title": "Warranty"
+  },
+  {
+   "id": "m14",
+   "title": "Dealer program"
+  },
+  {
+   "id": "m15",
+   "title": "1C in depth"
+  },
+  {
+   "id": "m16",
+   "title": "Bitrix CRM"
+  },
+  {
+   "id": "mid",
+   "title": "Midpoint test"
+  },
+  {
+   "id": "final",
+   "title": "Final test"
+  }
+ ]
+}

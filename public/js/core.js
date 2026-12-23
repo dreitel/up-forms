@@ -70,47 +70,77 @@ export async function resetDemo() {
 }
 
 // ---------- page shell ----------
+// What this person may open, filled in by boot().
+export const portal = { modules: [], links: [], admin: false, report: false };
+// Academy, sandbox and decks live together under Training.
+export const TRAINING = ['academy', 'sandbox', 'decks'];
 const NAV = [
-  { href: './', key: 'nav_home', id: 'home' },
-  { href: 'forms/refund/new', key: 'nav_new_refund', id: 'new' },
+  { href: './', id: 'home' },
+  { href: 'training', id: 'training', when: () => TRAINING.some(m => portal.modules.includes(m)) },
+  { href: 'refunds', id: 'refunds', module: 'refunds' },
+  { href: 'reports', id: 'reports', when: () => portal.report },
+  { href: 'users', id: 'users' },
+];
+const TRAINING_NAV = [
+  { href: 'training', key: 'p_overview', id: 'training' },
+  ...TRAINING.map(m => ({ href: m, key: 'nav_' + m, id: m, module: m })),
+];
+// The refund workflow has its own row of tabs.
+const REFUND_NAV = [
+  { href: 'refunds', key: 'nav_requests', id: 'refunds', module: 'refunds' },
+  { href: 'forms/refund/new', key: 'nav_new_refund', id: 'new', module: 'refunds' },
   { href: 'admin', key: 'nav_approvals', id: 'admin', role: 'admin', count: 'pending_approval' },
   { href: 'accounting', key: 'nav_accounting', id: 'accounting', role: ['accountant', 'admin'], count: 'approved' },
-  { href: 'users', key: 'nav_users', id: 'users', role: 'admin' },
 ];
 export const hasRole = (user, r) => (Array.isArray(r) ? r : [r]).some(x => user.roles.includes(x));
 
-export async function boot({ active, roles } = {}) {
+export async function boot({ active, roles, module, report } = {}) {
   applyI18n();
   const { user } = await api('/api/me');
-  if (roles && !hasRole(user, roles)) { location.href = './'; throw new Error('forbidden'); }
+  Object.assign(portal, await api('/api/portal/me'));
+  if ((roles && !hasRole(user, roles)) || (module && !portal.modules.includes(module)) || (report && !portal.report)) {
+    location.replace('./'); await new Promise(() => {});   // leaving the page
+  }
   renderTopbar(user, active);
   refreshCounts(user);
   return user;
 }
 
 function renderTopbar(user, active) {
+  const section = ['new', 'admin', 'accounting'].includes(active) ? 'refunds' : TRAINING.includes(active) ? 'training' : active;
   const bar = document.createElement('header');
   bar.className = 'topbar';
   bar.innerHTML = `
     <div class="topbar-inner">
       <a class="brand" href="./"><img src="img/logo-mark.svg" alt=""><span class="wordmark"><b>United</b> Porte</span>
         <span class="brand-sub" data-i18n="app_name"></span></a>
-      <nav class="nav">${NAV.filter(n => !n.role || hasRole(user, n.role)).map(n =>
-        `<a href="${n.href}" class="${n.id === active ? 'active' : ''}" data-count="${n.count || ''}"><span data-i18n="${n.key}"></span></a>`).join('')}</nav>
+      <nav class="nav">${NAV.filter(n => (!n.module || portal.modules.includes(n.module)) && (!n.when || n.when())).map(n =>
+        `<a href="${n.href}" class="${n.id === section ? 'active' : ''}"><span data-i18n="nav_${n.id}"></span></a>`).join('')}</nav>
       <span class="spacer"></span>
       <div class="user-box">
         <button class="lang-btn" id="langBtn" type="button" data-i18n-title="lang_switch_title"><span aria-hidden="true">🌐</span><span data-i18n="lang_switch"></span></button>
-        <span><b>${esc(user.name)}</b><br><span class="muted small">${user.roles.map(r => `<span data-i18n="role_${r}"></span>`).join(', ')}</span></span>
+        <span><b>${esc(user.name)}</b><br><span class="muted small">${(user.owner ? ['owner', ...user.roles] : user.roles).map(r => `<span data-i18n="role_${r}"></span>`).join(', ')}</span></span>
         <button class="btn btn-sm" id="logoutBtn" type="button" data-i18n="logout"></button>
       </div>
     </div>`;
   document.body.prepend(bar);
+  let after = bar;
+  const tabs = { refunds: REFUND_NAV, training: TRAINING_NAV }[section];
+  if (tabs) {
+    const sub = document.createElement('nav');
+    sub.className = 'subnav nav no-print';
+    sub.innerHTML = tabs.filter(n => (!n.role || hasRole(user, n.role)) && (!n.module || portal.modules.includes(n.module))).map(n =>
+      `<a href="${n.href}" class="${n.id === active ? 'active' : ''}" data-count="${n.count || ''}"><span data-i18n="${n.key}"></span></a>`).join('');
+    bar.after(sub);
+    applyI18n(sub);
+    after = sub;
+  }
   if (STATIC) {
     const demo = document.createElement('div');
     demo.className = 'demo-bar no-print';
     demo.innerHTML = `<span>🧪 <b data-i18n="demo_title"></b> <span data-i18n="demo_banner"></span></span>
       <button type="button" class="btn btn-sm" id="demoReset" data-i18n="demo_reset"></button>`;
-    bar.after(demo);
+    after.after(demo);
     applyI18n(demo);
     demo.querySelector('#demoReset').onclick = async () => {
       if (await modal({ title: esc(t('demo_reset')), body: `<p>${esc(t('demo_reset_confirm'))}</p>`,

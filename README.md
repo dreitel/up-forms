@@ -1,13 +1,13 @@
 # United Porte Employee Portal
 
-One sign-in for United Porte staff: UP Academy, the 1C Training Sandbox, the 2027 slide decks and Money Refund Requests, with a team report and permission settings.
+One sign-in for United Porte staff: UP Academy, the 1C Training Sandbox, the 2027 slide decks and Money Refund Requests, with a training report card and permission settings.
 
 ## Roles
 
 | Role | Can do |
 |---|---|
 | Sales, Customer Service | All training tools and refund requests |
-| Moderator | All tools, team report, add Sales and Customer Service people, reset or disable them |
+| Moderator | All tools, report card, add Sales and Customer Service people, reset or disable them |
 | Accountant | Refunds only: send requests and process approved ones |
 | Admin / CEO | Also: approve refunds, change roles (except Admin), choose who opens each tool, add links |
 | Owner (first admin) | Also: make and remove admins. Nobody else can change this account |
@@ -23,7 +23,7 @@ In production only the owner account (`admin`) is created. Add everyone else und
 
 ## Training tools
 
-`scripts/import-training.py` rebuilds `portal-content/` from new copies of the Academy, sandbox and training page. Each person's progress is saved on the server, and grades appear under *Reports*. Grades are calculated in the browser, so treat them as training records, not proof.
+`scripts/import-training.py` rebuilds `portal-content/` from new copies of the Academy, sandbox and training page. Each person's progress is saved on the server, and grades appear under *Training → Report card*. Grades are calculated in the browser, so treat them as training records, not proof.
 
 ---
 

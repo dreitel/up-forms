@@ -24,8 +24,7 @@
     const card = (href, icon, title, desc, foot, extra = '') => `<a class="hub-card" href="${esc(href)}" ${extra}><span class="tile-icon" aria-hidden="true">${icon}</span><h3>${esc(title)}</h3><span class="muted small">${esc(desc)}</span>${foot ? `<span class="tile-foot">${esc(foot)}</span>` : ''}</a>`;
     const tools = MODULES.filter(m => has(m.id) && !TRAINING.includes(m.id)).map(m => card(m.href, m.icon, t('nav_' + m.id), t('p_desc_' + m.id), mine[m.id]));
     const training = TRAINING.filter(has);
-    if (training.length) tools.unshift(card('training', '🎓', t('nav_training'), t('p_desc_training'), training.map(id => t('nav_' + id)).join(' · ')));
-    if (portal.report) tools.push(card('reports', '📈', t('nav_reports'), t('p_desc_reports'), ''));
+    if (training.length || portal.report) tools.unshift(card('training', '🎓', t('nav_training'), t('p_desc_training'), [...training.map(id => t('nav_' + id)), ...(portal.report ? [t('nav_report_card')] : [])].join(' · ')));
     tools.push(card('users', '⚙️', t('nav_users'), t(portal.report ? 'p_desc_settings' : 'p_desc_account'), ''));
     tools.push(`<div class="hub-card soon"><span class="tile-icon" aria-hidden="true">＋</span><h3>${esc(t('p_more'))}</h3><span class="muted small">${esc(t('p_more_desc'))}</span></div>`);
     document.getElementById('tools').innerHTML = tools.join('');

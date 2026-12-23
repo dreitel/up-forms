@@ -75,11 +75,7 @@ router.get('/api/portal/report', requireCheck(rules.canReport), (_req, res) => {
   for (const r of db.prepare(`SELECT user_id, data FROM portal_state WHERE app = 'decks'`).all()) {
     decks[r.user_id] = Object.keys(JSON.parse(r.data).done || {}).filter(id => catalog.decks.some(d => d.id === id));
   }
-  const refunds = db.prepare('SELECT ref, status, data, created_by, created_at FROM submissions ORDER BY id DESC').all().map(s => {
-    const d = JSON.parse(s.data);
-    return { ref: s.ref, status: s.status, user_id: s.created_by, created_at: s.created_at, customer_name: d.customer_name, invoice_no: d.invoice_no, refund_amount: d.refund_amount };
-  });
-  res.json({ users, results, decks, refunds, totals: { academy: catalog.academy.filter(i => /^m\d/.test(i.id)).length, decks: catalog.decks.length } });
+  res.json({ users, results, decks, totals: { academy: catalog.academy.filter(i => /^m\d/.test(i.id)).length, decks: catalog.decks.length } });
 });
 
 router.get('/api/portal/settings', requireCheck(rules.isAdmin), (_req, res) => {

@@ -93,7 +93,7 @@ await step('a slide deck can be marked reviewed', async () => {
 });
 
 await step('staff cannot reach the report, other people or settings', async () => {
-  await go('reports'); await p.waitForURL(BASE);
+  await go('report-card'); await p.waitForURL(BASE);
   await go('users'); await p.waitForSelector('.topbar');
   assert.ok(await p.locator('#teamCard').isHidden());
   assert.ok(await p.locator('#accessCard').isHidden());
@@ -102,9 +102,11 @@ await step('staff cannot reach the report, other people or settings', async () =
 
 await step('owner sees grades from every tool', async () => {
   await login('admin', 'UnitedPorte!admin');
-  await go('reports'); await p.waitForSelector('#rows tr');
+  await go('report-card'); await p.waitForSelector('#rows tr');
   const cells = await p.locator('#rows tr', { hasText: 'Sales Staff' }).locator('td').allInnerTexts();
   assert.equal(cells[1], '1/16'); assert.equal(cells[2], '100%'); assert.equal(cells[5], '1'); assert.equal(cells[7], '1/25');
+  assert.ok(!(await p.locator('main').innerText()).toLowerCase().includes('refund'));
+  await p.waitForSelector('.subnav a.active[href="report-card"]');
   await p.locator('#rows tr', { hasText: 'Sales Staff' }).click();
   await p.waitForSelector('#detail tbody tr');
   assert.equal(await p.locator('#detail tbody tr').count(), 2);
@@ -141,7 +143,7 @@ await step('moderator sees the report but cannot change roles or touch admins', 
   await login('maria', 'Maria-pass-123');
   await p.waitForSelector('#tools .hub-card');
   await shot('home-moderator');
-  await go('reports'); await p.waitForSelector('#rows tr');
+  await go('report-card'); await p.waitForSelector('#rows tr');
   await go('users'); await p.waitForSelector('#rows tr');
   assert.equal(await p.locator('#rows [data-role]:not([disabled])').count(), 0);
   assert.equal(await row('admin').locator('button').count(), 0);
@@ -165,7 +167,7 @@ await step('accountant sees refunds only; owner can edit a name', async () => {
 
 await step('phone width has no sideways scrolling', async () => {
   await p.setViewportSize({ width: 390, height: 800 });
-  for (const path of ['', 'training', 'decks', 'academy', 'users', 'reports']) {
+  for (const path of ['', 'training', 'decks', 'academy', 'users', 'report-card']) {
     await go(path); await p.waitForSelector('.topbar'); await p.waitForTimeout(400);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(over <= 1, `${path || 'home'} overflows by ${over}px`);

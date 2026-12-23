@@ -76,14 +76,14 @@ export const portal = { modules: [], links: [], admin: false, report: false };
 export const TRAINING = ['academy', 'sandbox', 'decks'];
 const NAV = [
   { href: './', id: 'home' },
-  { href: 'training', id: 'training', when: () => TRAINING.some(m => portal.modules.includes(m)) },
+  { href: 'training', id: 'training', when: () => portal.report || TRAINING.some(m => portal.modules.includes(m)) },
   { href: 'refunds', id: 'refunds', module: 'refunds' },
-  { href: 'reports', id: 'reports', when: () => portal.report },
   { href: 'users', id: 'users' },
 ];
 const TRAINING_NAV = [
   { href: 'training', key: 'p_overview', id: 'training' },
   ...TRAINING.map(m => ({ href: m, key: 'nav_' + m, id: m, module: m })),
+  { href: 'report-card', key: 'nav_report_card', id: 'report_card', when: () => portal.report },
 ];
 // The refund workflow has its own row of tabs.
 const REFUND_NAV = [
@@ -107,7 +107,7 @@ export async function boot({ active, roles, module, report } = {}) {
 }
 
 function renderTopbar(user, active) {
-  const section = ['new', 'admin', 'accounting'].includes(active) ? 'refunds' : TRAINING.includes(active) ? 'training' : active;
+  const section = ['new', 'admin', 'accounting'].includes(active) ? 'refunds' : TRAINING.includes(active) || active === 'report_card' ? 'training' : active;
   const bar = document.createElement('header');
   bar.className = 'topbar';
   bar.innerHTML = `
@@ -129,7 +129,7 @@ function renderTopbar(user, active) {
   if (tabs) {
     const sub = document.createElement('nav');
     sub.className = 'subnav nav no-print';
-    sub.innerHTML = tabs.filter(n => (!n.role || hasRole(user, n.role)) && (!n.module || portal.modules.includes(n.module))).map(n =>
+    sub.innerHTML = tabs.filter(n => (!n.when || n.when()) && (!n.role || hasRole(user, n.role)) && (!n.module || portal.modules.includes(n.module))).map(n =>
       `<a href="${n.href}" class="${n.id === active ? 'active' : ''}" data-count="${n.count || ''}"><span data-i18n="${n.key}"></span></a>`).join('');
     bar.after(sub);
     applyI18n(sub);

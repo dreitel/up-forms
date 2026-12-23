@@ -196,7 +196,6 @@ const routes = [
     return {
       users: [...state.users].sort((a, b) => a.name.localeCompare(b.name)).map(u => ({ ...pub(u), last_seen: u.last_seen })),
       results: state.results, decks,
-      refunds: [...state.submissions].reverse().map(s => ({ ref: s.ref, status: s.status, user_id: s.created_by, created_at: s.created_at, customer_name: s.data.customer_name, invoice_no: s.data.invoice_no, refund_amount: s.data.refund_amount })),
       totals: { academy: c.academy.filter(i => /^m\d/.test(i.id)).length, decks: c.decks.length },
     };
   }],

@@ -15,7 +15,7 @@
   import { MODULES } from './js/portal/rules.mjs';
   await boot({ active: 'training' });
   const has = id => portal.modules.includes(id);
-  if (!TRAINING.some(has)) { location.replace('./'); await new Promise(() => {}); }
+  if (!TRAINING.some(has) && !portal.report) { location.replace('./'); await new Promise(() => {}); }
   const [cat, academy, sandbox, decks] = await Promise.all([
     api('/api/portal/catalog'),
     has('academy') ? api('/api/portal/state/academy') : {},
@@ -32,7 +32,8 @@
       decks: t('p_prog_decks', { n: Object.keys(decks.data?.done || {}).length, total: cat.decks.length }),
     };
     document.getElementById('tools').innerHTML = MODULES.filter(m => TRAINING.includes(m.id) && has(m.id)).map(m =>
-      `<a class="hub-card" href="${m.href}"><span class="tile-icon" aria-hidden="true">${m.icon}</span><h3>${esc(t('nav_' + m.id))}</h3><span class="muted small">${esc(t('p_desc_' + m.id))}</span><span class="tile-foot">${esc(progress[m.id])}</span></a>`).join('');
+      `<a class="hub-card" href="${m.href}"><span class="tile-icon" aria-hidden="true">${m.icon}</span><h3>${esc(t('nav_' + m.id))}</h3><span class="muted small">${esc(t('p_desc_' + m.id))}</span><span class="tile-foot">${esc(progress[m.id])}</span></a>`).join('') + (portal.report ?
+      `<a class="hub-card" href="report-card"><span class="tile-icon" aria-hidden="true">📈</span><h3>${esc(t('nav_report_card'))}</h3><span class="muted small">${esc(t('p_desc_report_card'))}</span></a>` : '');
   }
   render(); onLang(render);
 </script>

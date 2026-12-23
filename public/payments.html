@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showroom payments · United Porte Employee Portal</title>
+<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css"><link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+<main>
+  <div class="page-head"><div><h1 data-i18n="nav_payments"></h1><div class="muted" data-i18n="p_desc_payments"></div></div></div>
+  <form class="card" id="form" novalidate>
+    <div class="seg" role="radiogroup">
+      <label><input type="radio" name="method" value="card" checked> <span data-i18n="pay_card"></span></label>
+      <label><input type="radio" name="method" value="cash"> <span data-i18n="pay_cash"></span></label>
+    </div>
+    <div id="photoBox" class="field">
+      <label class="btn" for="photo" data-i18n="pay_photo"></label>
+      <input id="photo" type="file" accept="image/*" hidden>
+      <div class="muted small" id="readNote" role="status" data-i18n="pay_photo_hint"></div>
+      <img id="preview" class="receipt-preview hidden" alt="">
+    </div>
+    <div class="grid-2">
+      <div class="field"><label for="invoice_no" data-i18n="f_invoice_no"></label><input class="input" id="invoice_no" autocomplete="off" autocapitalize="characters" maxlength="40"></div>
+      <div class="field"><label for="amount" id="amountLabel"></label><input class="input" id="amount" inputmode="decimal" autocomplete="off"></div>
+      <div class="field cash hidden"><label for="change_given" data-i18n="pay_change"></label><input class="input" id="change_given" inputmode="decimal" autocomplete="off"></div>
+      <div class="field card-only"><label for="ref" data-i18n="pay_ref"></label><input class="input" id="ref" autocomplete="off" maxlength="40"></div>
+      <div class="field"><label for="note" data-i18n="pay_note"></label><input class="input" id="note" autocomplete="off" maxlength="300"></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn btn-primary" id="save" data-i18n="pay_save"></button></div>
+  </form>
+  <div class="card hidden" id="done">
+    <h2 data-i18n="pay_saved_title"></h2><pre class="pay-msg" id="msg"></pre>
+    <div class="row"><button class="btn btn-primary" type="button" id="tg" data-i18n="pay_send"></button>
+      <button class="btn" type="button" id="again" data-i18n="pay_another"></button></div>
+  </div>
+  <div class="card"><h2 data-i18n="pay_mine"></h2><div class="table-wrap"><table class="list"><thead id="head"></thead><tbody id="rows"></tbody></table></div></div>
+</main>
+<script type="module">
+  import { boot, api, t, esc, money, fmtDate, onLang, toast, errorText } from './js/core.js';
+  import { readReceiptText, shrink, messageFor, sendToTelegram } from './js/payments.js';
+  await boot({ active: 'payments', module: 'payments' });
+  const $ = id => document.getElementById(id);
+  const form = $('form');
+  let photo = null, saved = null, list = [], reading = 0;
+  const method = () => form.querySelector('[name=method]:checked').value;
+  const num = v => Number(String(v).replace(/[^0-9.]/g, ''));
+
+  function paint() {
+    const cash = method() === 'cash';
+    $('photoBox').classList.toggle('hidden', cash);
+    document.querySelectorAll('.cash').forEach(e => e.classList.toggle('hidden', !cash));
+    document.querySelectorAll('.card-only').forEach(e => e.classList.toggle('hidden', cash));
+    $('amountLabel').textContent = t(cash ? 'pay_amount_cash' : 'pay_amount');
+    $('head').innerHTML = '<tr>' + ['p_when', 'f_invoice_no', 'pay_method', 'pay_amount', 'pay_change', 'col_status'].map(k => `<th>${esc(t(k))}</th>`).join('') + '<th></th></tr>';
+    $('rows').innerHTML = list.map(p => `<tr><td>${esc(fmtDate(p.created_at, true))}</td><td><b>${esc(p.invoice_no)}</b></td><td>${esc(t(p.method === 'cash' ? 'pay_cash' : 'pay_card'))}</td>
+      <td>${esc(money(p.amount))}</td><td>${p.method === 'cash' ? esc(money(p.change_given)) : '—'}</td><td>${esc(t(p.recorded_at ? 'pay_recorded' : 'pay_waiting'))}</td>
+      <td><button type="button" class="btn btn-sm" data-send="${p.id}">${esc(t(p.shared_at ? 'pay_send_again' : 'pay_send'))}</button></td></tr>`).join('') || `<tr><td colspan="7" class="muted">${esc(t('pay_none'))}</td></tr>`;
+    if (saved) $('msg').textContent = messageFor(saved);
+  }
+  const load = async () => { list = (await api('/api/payments?scope=mine')).payments; paint(); };
+
+  form.addEventListener('change', e => { if (e.target.name === 'method') paint(); });
+  $('photo').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    const run = ++reading;
+    try { photo = await shrink(file); }
+    catch { photo = null; $('readNote').textContent = t('pay_bad_photo'); return; }
+    $('preview').src = URL.createObjectURL(photo); $('preview').classList.remove('hidden');
+    $('readNote').textContent = t('pay_reading');
+    // Fill only the boxes the person hasn't typed in; they check the numbers before saving.
+    try {
+      const { readInvoice } = await import('./js/ocr.js');
+      const found = readReceiptText((await readInvoice(file)).text);
+      if (run !== reading) return;
+      if (found.amount && !$('amount').value) $('amount').value = found.amount.toFixed(2);
+      if (found.ref && !$('ref').value) $('ref').value = found.ref;
+      if (found.invoice && !$('invoice_no').value) $('invoice_no').value = found.invoice;
+      $('readNote').textContent = t(found.amount ? 'pay_read_ok' : 'pay_read_fail');
+    } catch { if (run === reading) $('readNote').textContent = t('pay_read_fail'); }
+  };
+
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const cash = method() === 'cash';
+    const data = { method: method(), invoice_no: $('invoice_no').value.trim(), amount: num($('amount').value), note: $('note').value.trim(),
+      change_given: cash ? num($('change_given').value) : null, ref: cash ? '' : $('ref').value.trim() };
+    if (!cash && !photo) return toast(t('pay_need_photo'), 4000);
+    if (!data.invoice_no) return toast(t('pay_need_invoice'), 4000);
+    if (!(data.amount > 0)) return toast(t('pay_need_amount'), 4000);
+    if (cash && $('change_given').value.trim() === '') return toast(t('pay_need_change'), 4000);
+    const body = new FormData();
+    body.append('data', JSON.stringify(data));
+    if (!cash) body.append('photo', photo);
+    $('save').disabled = true;
+    try {
+      saved = (await api('/api/payments', { method: 'POST', form: body })).payment;
+      reading++; photo = null; form.reset(); $('preview').classList.add('hidden'); $('readNote').textContent = t('pay_photo_hint');
+      form.classList.add('hidden'); $('done').classList.remove('hidden');
+      await load();
+    } catch (ex) { toast(errorText(ex.data?.error || ex.message), 4000); }
+    finally { $('save').disabled = false; }
+  };
+  async function send(p) {
+    if (!(await sendToTelegram(p))) return;
+    await api(`/api/payments/${p.id}/shared`, { method: 'POST' });
+    await load();
+  }
+  $('tg').onclick = () => send(saved);
+  $('again').onclick = () => { saved = null; $('done').classList.add('hidden'); form.classList.remove('hidden'); paint(); };
+  $('rows').onclick = e => { const b = e.target.closest('[data-send]'); if (b) send(list.find(p => p.id == b.dataset.send)); };
+  onLang(paint);
+  await load();
+</script>
+</body>
+</html>

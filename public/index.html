@@ -15,6 +15,8 @@
   import { boot, api, t, esc, onLang, portal, TRAINING } from './js/core.js';
   import { MODULES } from './js/portal/rules.mjs';
   const user = await boot({ active: 'home' });
+  // Accountants work from one place.
+  if (user.roles.includes('accountant') && !portal.modules.length && !portal.report) { location.replace('accounting'); await new Promise(() => {}); }
   const mine = {};
   const has = id => portal.modules.includes(id);
   const stats = has('refunds') ? await api('/api/stats') : {};
@@ -25,6 +27,7 @@
     const tools = MODULES.filter(m => has(m.id) && !TRAINING.includes(m.id)).map(m => card(m.href, m.icon, t('nav_' + m.id), t('p_desc_' + m.id), mine[m.id]));
     const training = TRAINING.filter(has);
     if (training.length || portal.report) tools.unshift(card('training', '🎓', t('nav_training'), t('p_desc_training'), [...training.map(id => t('nav_' + id)), ...(portal.report ? [t('nav_report_card')] : [])].join(' · ')));
+    if (user.roles.some(r => r === 'accountant' || r === 'admin')) tools.push(card('accounting', '🧮', t('nav_accounting'), t('p_desc_accounting'), ''));
     tools.push(card('users', '⚙️', t('nav_users'), t(portal.report ? 'p_desc_settings' : 'p_desc_account'), ''));
     tools.push(`<div class="hub-card soon"><span class="tile-icon" aria-hidden="true">＋</span><h3>${esc(t('p_more'))}</h3><span class="muted small">${esc(t('p_more_desc'))}</span></div>`);
     document.getElementById('tools').innerHTML = tools.join('');

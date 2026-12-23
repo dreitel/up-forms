@@ -6,9 +6,9 @@ One sign-in for United Porte staff: UP Academy, the 1C Training Sandbox, the 202
 
 | Role | Can do |
 |---|---|
-| Sales, Customer Service | All training tools and refund requests |
+| Sales, Customer Service | All training tools, refund requests, showroom payments |
 | Moderator | All tools, report card, add Sales and Customer Service people, reset or disable them |
-| Accountant | Refunds only: send requests and process approved ones |
+| Accountant | Accounting only: payments received and approved refunds to pay |
 | Admin / CEO | Also: approve refunds, change roles (except Admin), choose who opens each tool, add links |
 | Owner (first admin) | Also: make and remove admins. Nobody else can change this account |
 
@@ -26,6 +26,10 @@ In production only the owner account (`admin`) is created. Add everyone else und
 `scripts/import-training.py` rebuilds `portal-content/` from new copies of the Academy, sandbox and training page. Each person's progress is saved on the server, and grades appear under *Training → Report card*. Grades are calculated in the browser, so treat them as training records, not proof.
 
 ---
+
+# Showroom payments
+
+Card: one receipt photo, read on the device, plus the invoice number. Cash: invoice number, amount received and change given (nothing is counted). *Send to Telegram* opens Telegram's share screen; nothing is sent automatically. Accounting tracks payments under *Accounting → Payments*.
 
 # Refund requests
 

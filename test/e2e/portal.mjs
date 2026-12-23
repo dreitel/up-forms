@@ -37,7 +37,7 @@ const row = username => p.locator('#rows tr', { has: p.locator(`td:text-is("${us
 await step('staff signs in once and sees the tools', async () => {
   await login('staff', 'UnitedPorte!staff');
   await p.waitForSelector('#tools .hub-card');
-  assert.deepEqual((await navItems()).map(s => s.trim()), ['Home', 'Training', 'Refunds', 'Settings']);
+  assert.deepEqual((await navItems()).map(s => s.trim()), ['Home', 'Training', 'Refunds', 'Payments', 'Settings']);
   await shot('home-staff');
   await p.locator('#tools a[href="training"]').click();
   await p.waitForSelector('#tools a[href="academy"]');
@@ -151,11 +151,44 @@ await step('moderator sees the report but cannot change roles or touch admins', 
   assert.ok(await p.locator('#accessCard').isHidden());
 });
 
-await step('accountant sees refunds only; owner can edit a name', async () => {
-  await logout(); await login('accounting', 'UnitedPorte!acct');
-  await p.waitForSelector('#tools .hub-card');
-  assert.deepEqual((await navItems()).map(x => x.trim()), ['Home', 'Refunds', 'Settings']);
-  await go('training'); await p.waitForURL(BASE);
+await step('staff records a card payment from a photo and a cash payment', async () => {
+  await logout(); await login('staff', 'UnitedPorte!staff');
+  await go('payments'); await p.waitForSelector('#form');
+  const slip = await p.evaluate(() => {
+    const c = document.createElement('canvas'); c.width = 900; c.height = 700;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 900, 700); x.fillStyle = '#000'; x.font = '46px monospace';
+    ['UNITED PORTE', 'SALE', 'VISA **** 1111', 'TOTAL  $1,234.56', 'APPROVAL CODE: 483920'].forEach((l, i) => x.fillText(l, 60, 100 + i * 110));
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  await p.setInputFiles('#photo', { name: 'slip.png', mimeType: 'image/png', buffer: Buffer.from(slip, 'base64') });
+  await p.waitForFunction(() => /Check the numbers|Type it in/.test(document.getElementById('readNote').textContent), null, { timeout: 90000 });
+  assert.equal(await p.inputValue('#amount'), '1234.56');
+  assert.equal(await p.inputValue('#ref'), '483920');
+  await p.fill('#invoice_no', '74646'); await p.click('#save');
+  await p.waitForSelector('#done:not(.hidden)');
+  assert.match(await p.locator('#msg').innerText(), /Invoice: 74646[\s\S]*\$1,234\.56/);
+  const [tg] = await Promise.all([ctx.waitForEvent('page'), ctx.route(/t\.me/, r => r.abort()).then(() => p.click('#tg'))]);
+  await tg.close();
+  await p.click('#again');
+  await p.check('[name=method][value=cash]');
+  await p.fill('#invoice_no', '74647'); await p.fill('#amount', '300'); await p.fill('#change_given', '12.50'); await p.click('#save');
+  await p.waitForFunction(() => document.querySelectorAll('#rows tr [data-send]').length === 2);
+  await shot('payments');
+});
+
+await step('accountant sees only accounting: payments and refunds', async () => {
+  await logout(); await p.goto(BASE + 'login');
+  await p.fill('#u', 'accounting'); await p.fill('#p', 'UnitedPorte!acct'); await p.click('button[type=submit]');
+  await p.waitForURL(/accounting/); await p.waitForSelector('.subnav');
+  assert.deepEqual((await navItems()).map(x => x.trim().replace(/\s*\d+$/, '')), ['Home', 'Accounting', 'Settings']);
+  await go('training'); await p.waitForURL(/accounting/);
+  await go('payments'); await p.waitForURL(/accounting/);
+  await go('payments-log'); await p.waitForSelector('#rows [data-id]');
+  assert.equal(await p.locator('#rows [data-id]').count(), 2);
+  assert.match(await p.locator('#rows').innerText(), /\$12\.50/);
+  await p.locator('#rows [data-id]').first().check();
+  await p.waitForFunction(() => document.querySelector('.stat b').textContent === '1');
+  await shot('payments-log');
   await logout(); await login('admin', 'UnitedPorte!admin');
   await go('users'); await row('maria').waitFor();
   await row('maria').locator('[data-act="edit"]').click();
@@ -167,7 +200,7 @@ await step('accountant sees refunds only; owner can edit a name', async () => {
 
 await step('phone width has no sideways scrolling', async () => {
   await p.setViewportSize({ width: 390, height: 800 });
-  for (const path of ['', 'training', 'decks', 'academy', 'users', 'report-card']) {
+  for (const path of ['', 'payments', 'payments-log', 'training', 'decks', 'academy', 'users', 'report-card']) {
     await go(path); await p.waitForSelector('.topbar'); await p.waitForTimeout(400);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(over <= 1, `${path || 'home'} overflows by ${over}px`);

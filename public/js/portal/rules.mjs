@@ -12,13 +12,26 @@ export const MODULES = [
   { id: 'academy', href: 'academy', icon: '🎓', roles: ALL_TOOLS },
   { id: 'sandbox', href: 'sandbox', icon: '🧾', roles: ALL_TOOLS },
   { id: 'decks', href: 'decks', icon: '📊', roles: ALL_TOOLS },
-  { id: 'refunds', href: 'refunds', icon: '💵', roles: [...ALL_TOOLS, 'accountant'] },
+  { id: 'refunds', href: 'refunds', icon: '💵', roles: ALL_TOOLS },
+  { id: 'payments', href: 'payments', icon: '💳', roles: ALL_TOOLS },
 ];
 
 const has = (u, ...r) => r.some(x => u.roles.includes(x));
 export const isAdmin = u => !!u.owner || has(u, 'admin');
 export const canReport = u => isAdmin(u) || has(u, 'moderator');
 export const canManageTeam = canReport;
+export const canAccount = u => isAdmin(u) || has(u, 'accountant');
+
+/** Check a showroom payment. Cash is never counted: we keep what the person says they took and gave back. */
+export function cleanPayment(raw = {}) {
+  const money = v => Math.round(Number(v) * 100) / 100;
+  const s = (v, n) => String(v ?? '').trim().slice(0, n);
+  const p = { method: raw.method === 'cash' ? 'cash' : 'card', invoice_no: s(raw.invoice_no, 40), amount: money(raw.amount), change_given: null, ref: '', note: s(raw.note, 300) };
+  if (p.method === 'cash') p.change_given = money(raw.change_given ?? NaN);
+  else p.ref = s(raw.ref, 40);
+  const ok = p.invoice_no && p.amount > 0 && p.amount < 1e7 && (p.method === 'card' || (p.change_given >= 0 && p.change_given < 1e7));
+  return ok ? p : null;
+}
 
 export function accessMap(saved = {}) {
   return Object.fromEntries(MODULES.map(m => [m.id, Array.isArray(saved[m.id]) ? saved[m.id] : m.roles]));

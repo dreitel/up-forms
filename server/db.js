@@ -87,7 +87,13 @@ db.exec(`
     UNIQUE (user_id, source, item_id, taken_at)
   );
 
-  CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS payments (
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),
+  method TEXT NOT NULL, invoice_no TEXT NOT NULL, amount REAL NOT NULL, change_given REAL,
+  ref TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', stored_name TEXT, mime TEXT,
+  created_at TEXT NOT NULL, shared_at TEXT, recorded_at TEXT, recorded_by INTEGER
+);
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `);
 
 // Columns added after the first UP Forms release.

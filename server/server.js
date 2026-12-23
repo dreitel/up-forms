@@ -282,6 +282,8 @@ app.put('/api/submissions/:id', auth.requireAuth, uploadFields, (req, res) => {
 });
 
 // Admin / CEO decision.
+require('./payments')(app, upload);
+
 app.post('/api/submissions/:id/decision', auth.requireRole('admin'), (req, res) => {
   const row = db.prepare('SELECT * FROM submissions WHERE id = ?').get(Number(req.params.id));
   if (!row) return res.status(404).json({ error: 'not_found' });

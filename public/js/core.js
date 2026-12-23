@@ -78,6 +78,8 @@ const NAV = [
   { href: './', id: 'home' },
   { href: 'training', id: 'training', when: () => portal.report || TRAINING.some(m => portal.modules.includes(m)) },
   { href: 'refunds', id: 'refunds', module: 'refunds' },
+  { href: 'payments', id: 'payments', module: 'payments' },
+  { href: 'accounting', id: 'accounting', role: ['accountant', 'admin'], count: 'approved' },
   { href: 'users', id: 'users' },
 ];
 const TRAINING_NAV = [
@@ -90,7 +92,10 @@ const REFUND_NAV = [
   { href: 'refunds', key: 'nav_requests', id: 'refunds', module: 'refunds' },
   { href: 'forms/refund/new', key: 'nav_new_refund', id: 'new', module: 'refunds' },
   { href: 'admin', key: 'nav_approvals', id: 'admin', role: 'admin', count: 'pending_approval' },
-  { href: 'accounting', key: 'nav_accounting', id: 'accounting', role: ['accountant', 'admin'], count: 'approved' },
+];
+const ACCOUNTING_NAV = [
+  { href: 'accounting', key: 'nav_refunds', id: 'accounting', role: ['accountant', 'admin'], count: 'approved' },
+  { href: 'payments-log', key: 'nav_payments', id: 'payments_log', role: ['accountant', 'admin'] },
 ];
 export const hasRole = (user, r) => (Array.isArray(r) ? r : [r]).some(x => user.roles.includes(x));
 
@@ -107,15 +112,15 @@ export async function boot({ active, roles, module, report } = {}) {
 }
 
 function renderTopbar(user, active) {
-  const section = ['new', 'admin', 'accounting'].includes(active) ? 'refunds' : TRAINING.includes(active) || active === 'report_card' ? 'training' : active;
+  const section = active === 'payments_log' ? 'accounting' : ['new', 'admin'].includes(active) ? 'refunds' : TRAINING.includes(active) || active === 'report_card' ? 'training' : active;
   const bar = document.createElement('header');
   bar.className = 'topbar';
   bar.innerHTML = `
     <div class="topbar-inner">
       <a class="brand" href="./"><img src="img/logo-mark.svg" alt=""><span class="wordmark"><b>United</b> Porte</span>
         <span class="brand-sub" data-i18n="app_name"></span></a>
-      <nav class="nav">${NAV.filter(n => (!n.module || portal.modules.includes(n.module)) && (!n.when || n.when())).map(n =>
-        `<a href="${n.href}" class="${n.id === section ? 'active' : ''}"><span data-i18n="nav_${n.id}"></span></a>`).join('')}</nav>
+      <nav class="nav">${NAV.filter(n => (!n.module || portal.modules.includes(n.module)) && (!n.when || n.when()) && (!n.role || hasRole(user, n.role))).map(n =>
+        `<a href="${n.href}" class="${n.id === section ? 'active' : ''}" data-count="${n.count || ''}"><span data-i18n="nav_${n.id}"></span></a>`).join('')}</nav>
       <span class="spacer"></span>
       <div class="user-box">
         <button class="lang-btn" id="langBtn" type="button" data-i18n-title="lang_switch_title"><span aria-hidden="true">🌐</span><span data-i18n="lang_switch"></span></button>
@@ -125,7 +130,7 @@ function renderTopbar(user, active) {
     </div>`;
   document.body.prepend(bar);
   let after = bar;
-  const tabs = { refunds: REFUND_NAV, training: TRAINING_NAV }[section];
+  const tabs = { refunds: REFUND_NAV, training: TRAINING_NAV, accounting: ACCOUNTING_NAV }[section];
   if (tabs) {
     const sub = document.createElement('nav');
     sub.className = 'subnav nav no-print';

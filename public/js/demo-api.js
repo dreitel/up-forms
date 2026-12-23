@@ -79,6 +79,7 @@ async function load() {
     if (first) first.owner = true;
     await save();
   }
+  state.payments ||= [];
   return state;
 }
 const save = () => kvPut('state', state);
@@ -116,6 +117,16 @@ async function attachmentUrl(a) {
     blobUrls.set(a.id, blob ? URL.createObjectURL(blob) : '');
   }
   return blobUrls.get(a.id);
+}
+
+async function toPayment({ has_photo, ...p }) {
+  let photo_url = null;
+  if (has_photo) {
+    const key = `pay${p.id}`;
+    if (!blobUrls.has(key)) { const b = await fileGet(key); blobUrls.set(key, b ? URL.createObjectURL(b) : ''); }
+    photo_url = blobUrls.get(key) || null;
+  }
+  return { ...p, user_name: state.users.find(u => u.id === p.user_id)?.name || '—', photo_url };
 }
 
 async function toSubmission(s, full = false) {
@@ -259,6 +270,35 @@ const routes = [
     if (password) u.password_hash = await hashPassword(password);
     await save();
     return { user: pub(u) };
+  }],
+
+  ['POST', /^\/api\/payments$/, async ({ form }) => {
+    const u = requireModule('payments');
+    const p = rules.cleanPayment(parseData(form)) || bad('validation');
+    const photo = form.get('photo');
+    if (p.method === 'card' && !(photo instanceof Blob && photo.type.startsWith('image/'))) bad('validation');
+    if (photo instanceof Blob && photo.size > 20 * 1024 * 1024) bad('upload_limit_file_size');
+    const row = { id: (state.payments.at(-1)?.id || 0) + 1, user_id: u.id, ...p, has_photo: p.method === 'card', created_at: now(), shared_at: null, recorded_at: null };
+    if (row.has_photo) await filePut(`pay${row.id}`, photo);
+    state.payments.push(row); await save();
+    return { payment: await toPayment(row) };
+  }],
+  ['GET', /^\/api\/payments$/, async ({ q }) => {
+    const u = requireAuth(), all = q.get('scope') === 'all';
+    if (all && !rules.canAccount(u)) fail(403, 'forbidden');
+    const rows = state.payments.filter(p => all || p.user_id === u.id).reverse();
+    return { payments: await Promise.all(rows.map(toPayment)) };
+  }],
+  ['POST', /^\/api\/payments\/(\d+)\/shared$/, async ({ m }) => {
+    const u = requireAuth(), p = state.payments.find(x => x.id === Number(m[1]) && x.user_id === u.id) || fail(404, 'not_found');
+    p.shared_at = now(); await save();
+    return { ok: true };
+  }],
+  ['POST', /^\/api\/payments\/(\d+)\/recorded$/, async ({ body, m }) => {
+    requireRole('accountant', 'admin');
+    const p = state.payments.find(x => x.id === Number(m[1])) || fail(404, 'not_found');
+    p.recorded_at = body?.recorded === true ? now() : null; await save();
+    return { ok: true };
   }],
 
   ['GET', /^\/api\/forms$/, () => { requireAuth(); return { forms: Object.values(FORMS).map(f => ({ type: f.type, title: f.title, prefix: f.prefix })) }; }],

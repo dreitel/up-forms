@@ -87,7 +87,7 @@ test('saved progress is private to its owner and shows up in the report', async 
 
 test('accountants see only refunds; customer service sees every tool; admins edit logins', async () => {
   const owner = await login('admin', 'UnitedPorte!admin');
-  await owner('/api/portal/settings', 'PUT', { access: {} });
+  await owner('/api/portal/settings', 'PUT', { access: { payments: ['staff', 'service', 'moderator'] } });
   const fresh = await login('accounting', 'UnitedPorte!acct');
   assert.ok((await owner('/api/users', 'POST', { username: 'cs', name: 'CS', password: 'Test-password-1', roles: ['service'] })).status < 300);
   const cs = (await owner('/api/users')).data.users.find(u => u.username === 'cs');
@@ -100,6 +100,28 @@ test('accountants see only refunds; customer service sees every tool; admins edi
 test('default access by role', async () => {
   const { MODULES, canUse } = await import('../public/js/portal/rules.mjs');
   const tools = role => MODULES.filter(m => canUse({ roles: [role] }, m.id)).map(m => m.id);
-  assert.deepEqual(tools('accountant'), ['refunds']);
-  for (const role of ['staff', 'service']) assert.deepEqual(tools(role), ['academy', 'sandbox', 'decks', 'refunds']);
+  assert.deepEqual(tools('accountant'), []);
+  for (const role of ['staff', 'service']) assert.deepEqual(tools(role), ['academy', 'sandbox', 'decks', 'refunds', 'payments']);
+});
+
+test('showroom payments: card needs a photo; only accounting sees everyone', async () => {
+  const owner = await login('admin', 'UnitedPorte!admin');
+  await owner('/api/portal/settings', 'PUT', { access: { payments: ['staff', 'service', 'moderator'] } });
+  const signIn = async (username, password) => (await fetch(base + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password }) })).headers.get('set-cookie').split(';')[0];
+  const [staffC, acctC] = [await signIn('staff', 'UnitedPorte!staff'), await signIn('accounting', 'UnitedPorte!acct')];
+  const post = (cookie, data, photo) => {
+    const f = new FormData(); f.append('data', JSON.stringify(data));
+    if (photo) f.append('photo', new Blob([new Uint8Array([255, 216, 255, 217])], { type: 'image/jpeg' }), 'r.jpg');
+    return fetch(base + '/api/payments', { method: 'POST', headers: { cookie }, body: f });
+  };
+  assert.equal((await post(staffC, { method: 'card', invoice_no: 'A1', amount: 10 })).status, 400);
+  assert.equal((await post(staffC, { method: 'cash', invoice_no: 'A1', amount: 100 })).status, 400);
+  assert.equal((await post(staffC, { method: 'cash', invoice_no: 'A1', amount: 100, change_given: 7.5 })).status, 200);
+  const card = (await (await post(staffC, { method: 'card', invoice_no: 'A2', amount: 55 }, true)).json()).payment;
+  assert.equal((await post(acctC, { method: 'cash', invoice_no: 'A3', amount: 1, change_given: 0 })).status, 403);
+  const get = (path, cookie) => fetch(base + path, { headers: { cookie } });
+  assert.equal((await get('/api/payments?scope=all', staffC)).status, 403);
+  assert.equal((await (await get('/api/payments?scope=all', acctC)).json()).payments.length, 2);
+  assert.equal((await get('/' + card.photo_url, acctC)).status, 200);
+  assert.equal((await fetch(base + '/' + card.photo_url)).status, 401);
 });

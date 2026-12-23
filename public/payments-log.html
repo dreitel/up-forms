@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payments received · United Porte Employee Portal</title>
+<link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/up.css"><link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+<main>
+  <div class="page-head"><div><h1 data-i18n="pay_log_title"></h1><div class="muted" data-i18n="pay_log_sub"></div></div><span class="spacer"></span>
+    <input class="input" id="q" style="width:220px"><button class="btn" id="csv" type="button" data-i18n="p_export"></button></div>
+  <div class="stat-row" id="stats"></div>
+  <div class="card"><div class="table-wrap"><table class="list"><thead id="head"></thead><tbody id="rows"></tbody></table></div></div>
+</main>
+<script type="module">
+  import { boot, api, t, esc, money, fmtDate, today, onLang } from './js/core.js';
+  await boot({ active: 'payments_log', roles: ['accountant', 'admin'] });
+  const $ = id => document.getElementById(id);
+  let all = [];
+  const same = p => p.invoice_no.trim().toUpperCase() + '|' + p.amount;
+  const shown = () => all.filter(p => (p.invoice_no + ' ' + p.user_name).toLowerCase().includes($('q').value.trim().toLowerCase()));
+  const sum = list => list.reduce((a, p) => a + Math.round(p.amount * 100), 0) / 100;
+  function paint() {
+    $('q').placeholder = t('pay_search');
+    const count = all.reduce((m, p) => m.set(same(p), (m.get(same(p)) || 0) + 1), new Map());
+    $('stats').innerHTML = [['pay_waiting', all.filter(p => !p.recorded_at).length], ['pay_cash', money(sum(all.filter(p => p.method === 'cash')))], ['pay_card', money(sum(all.filter(p => p.method === 'card')))]]
+      .map(([k, v]) => `<div class="stat"><span class="muted small">${esc(t(k))}</span><b>${esc(v)}</b></div>`).join('');
+    $('head').innerHTML = '<tr>' + ['p_when', 'f_invoice_no', 'pay_method', 'pay_amount', 'pay_change', 'pay_ref', 'col_by', 'pay_receipt', 'pay_recorded'].map(k => `<th>${esc(t(k))}</th>`).join('') + '</tr>';
+    $('rows').innerHTML = shown().map(p => `<tr><td>${esc(fmtDate(p.created_at, true))}</td>
+      <td><b>${esc(p.invoice_no)}</b>${count.get(same(p)) > 1 ? ` <span class="status status-rejected">${esc(t('pay_dup'))}</span>` : ''}${p.note ? `<div class="muted small">${esc(p.note)}</div>` : ''}</td>
+      <td>${esc(t(p.method === 'cash' ? 'pay_cash' : 'pay_card'))}</td><td>${esc(money(p.amount))}</td><td>${p.method === 'cash' ? esc(money(p.change_given)) : '—'}</td>
+      <td>${esc(p.ref || '—')}</td><td>${esc(p.user_name)}</td><td>${p.photo_url ? `<a href="${esc(p.photo_url)}" target="_blank" rel="noopener">${esc(t('pay_view'))}</a>` : '—'}</td>
+      <td><input type="checkbox" data-id="${p.id}" aria-label="${esc(t('pay_recorded') + ' ' + p.invoice_no)}" ${p.recorded_at ? 'checked' : ''}></td></tr>`).join('') || `<tr><td colspan="9" class="muted">${esc(t('pay_none'))}</td></tr>`;
+  }
+  const load = async () => { all = (await api('/api/payments?scope=all')).payments; paint(); };
+  $('rows').onchange = async e => {
+    const id = e.target.dataset.id; if (!id) return;
+    await api(`/api/payments/${id}/recorded`, { method: 'POST', body: { recorded: e.target.checked } });
+    await load();
+  };
+  $('q').oninput = paint;
+  $('csv').onclick = () => {
+    const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replaceAll('"', '""') + '"'; };
+    const lines = [['Date', 'Invoice', 'Method', 'Amount', 'Change given', 'Approval code', 'By', 'Note', 'Recorded'], ...shown().map(p =>
+      [p.created_at, p.invoice_no, p.method, p.amount, p.change_given, p.ref, p.user_name, p.note, p.recorded_at ? 'yes' : 'no'])].map(r => r.map(cell).join(','));
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv' })), download: `payments-${today()}.csv` });
+    a.click(); URL.revokeObjectURL(a.href);
+  };
+  onLang(paint);
+  await load();
+</script>
+</body>
+</html>

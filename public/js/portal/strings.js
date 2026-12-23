@@ -1,7 +1,15 @@
 // English / Russian text for the portal screens (merged into i18n.js).
 export const PORTAL = {
   en: {
-    app_name: 'Employee Portal', nav_home: 'Home', nav_training: 'Training', p_overview: 'Overview', p_desc_training: 'UP Academy, 1C practice and slide decks.', nav_academy: 'UP Academy', nav_sandbox: '1C Sandbox', nav_decks: 'Slide decks', nav_refunds: 'Refunds',
+    app_name: 'Employee Portal', nav_home: 'Home', nav_payments: 'Payments', p_desc_payments: 'Record a showroom card or cash payment and send it to accounting.', p_desc_accounting: 'Payments received and refunds to pay.',
+    pay_card: 'Card / terminal', pay_cash: 'Cash', pay_photo: 'Take or choose the receipt photo', pay_photo_hint: 'One photo of the terminal receipt.', pay_reading: 'Reading the receipt…',
+    pay_read_ok: 'Read. Check the numbers before saving.', pay_read_fail: 'Could not read the amount. Type it in.', pay_bad_photo: 'That file could not be opened as a photo.',
+    pay_amount: 'Amount', pay_amount_cash: 'Cash received', pay_change: 'Change given', pay_ref: 'Approval code', pay_note: 'Note (optional)', pay_save: 'Save payment',
+    pay_saved_title: 'Saved to the invoice', pay_send: 'Send to Telegram', pay_send_again: 'Send again', pay_another: 'New payment', pay_mine: 'My payments', pay_none: 'No payments yet.',
+    pay_method: 'Method', pay_waiting: 'Waiting for accounting', pay_recorded: 'Recorded', pay_need_photo: 'Add the receipt photo.', pay_need_invoice: 'Enter the invoice number.',
+    pay_need_amount: 'Enter the amount.', pay_need_change: 'Enter the change given (0 if none).', pay_attach_hint: 'Message copied. Pick the chat in Telegram and attach the receipt photo.',
+    pay_log_title: 'Payments received', pay_log_sub: 'Showroom card and cash payments. Tick one once it is recorded.', pay_search: 'Invoice or name', pay_receipt: 'Receipt', pay_view: 'View', pay_dup: 'Possible duplicate',
+    nav_training: 'Training', p_overview: 'Overview', p_desc_training: 'UP Academy, 1C practice and slide decks.', nav_academy: 'UP Academy', nav_sandbox: '1C Sandbox', nav_decks: 'Slide decks', nav_refunds: 'Refunds',
     nav_requests: 'My requests', nav_report_card: 'Report card', nav_users: 'Settings', login_title: 'Sign in to the Employee Portal',
     role_moderator: 'Moderator', p_edit: 'Edit', p_edit_user: 'Edit employee', role_owner: 'Owner', users_title: 'Settings', users_sub: 'Your password, your team and who can open what.',
     p_hello: 'Welcome, {name}', p_home_sub: 'United Porte Employee Portal. Choose where to go.', p_links: 'Company links',
@@ -25,7 +33,15 @@ export const PORTAL = {
     err_owner_only: 'Only the owner can do that.', err_owner_protected: 'The owner account can only be changed by the owner.', err_forbidden: 'You do not have permission to do that.',
   },
   ru: {
-    app_name: 'Портал сотрудников', nav_home: 'Главная', nav_training: 'Обучение', p_overview: 'Обзор', p_desc_training: 'UP Academy, тренажёр 1С и презентации.', nav_academy: 'UP Academy', nav_sandbox: 'Тренажёр 1С', nav_decks: 'Презентации', nav_refunds: 'Возвраты',
+    app_name: 'Портал сотрудников', nav_home: 'Главная', nav_payments: 'Оплаты', p_desc_payments: 'Записать оплату картой или наличными и отправить в бухгалтерию.', p_desc_accounting: 'Полученные оплаты и возвраты к выплате.',
+    pay_card: 'Карта / терминал', pay_cash: 'Наличные', pay_photo: 'Сфотографировать или выбрать чек', pay_photo_hint: 'Одно фото чека терминала.', pay_reading: 'Читаем чек…',
+    pay_read_ok: 'Прочитано. Проверьте цифры перед сохранением.', pay_read_fail: 'Не удалось прочитать сумму. Введите вручную.', pay_bad_photo: 'Этот файл не открывается как фото.',
+    pay_amount: 'Сумма', pay_amount_cash: 'Получено наличными', pay_change: 'Выдано сдачи', pay_ref: 'Код подтверждения', pay_note: 'Заметка (необязательно)', pay_save: 'Сохранить оплату',
+    pay_saved_title: 'Сохранено к инвойсу', pay_send: 'Отправить в Telegram', pay_send_again: 'Отправить снова', pay_another: 'Новая оплата', pay_mine: 'Мои оплаты', pay_none: 'Оплат пока нет.',
+    pay_method: 'Способ', pay_waiting: 'Ждёт бухгалтерию', pay_recorded: 'Проведено', pay_need_photo: 'Добавьте фото чека.', pay_need_invoice: 'Введите номер инвойса.',
+    pay_need_amount: 'Введите сумму.', pay_need_change: 'Введите сдачу (0, если без сдачи).', pay_attach_hint: 'Текст скопирован. Выберите чат в Telegram и прикрепите фото чека.',
+    pay_log_title: 'Полученные оплаты', pay_log_sub: 'Оплаты картой и наличными в салоне. Отметьте, когда проведено.', pay_search: 'Инвойс или имя', pay_receipt: 'Чек', pay_view: 'Открыть', pay_dup: 'Возможный дубль',
+    nav_training: 'Обучение', p_overview: 'Обзор', p_desc_training: 'UP Academy, тренажёр 1С и презентации.', nav_academy: 'UP Academy', nav_sandbox: 'Тренажёр 1С', nav_decks: 'Презентации', nav_refunds: 'Возвраты',
     nav_requests: 'Мои заявки', nav_report_card: 'Табель', nav_users: 'Настройки', login_title: 'Вход в портал сотрудников',
     role_moderator: 'Модератор', p_edit: 'Изменить', p_edit_user: 'Изменить сотрудника', role_owner: 'Владелец', users_title: 'Настройки', users_sub: 'Ваш пароль, ваша команда и доступы.',
     p_hello: 'Здравствуйте, {name}', p_home_sub: 'Портал сотрудников United Porte. Выберите раздел.', p_links: 'Ссылки компании',

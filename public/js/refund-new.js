@@ -1,9 +1,11 @@
 // New / returned refund request wizard.
-import { boot, api, t, esc, money, today, onLang, applyI18n, showFieldErrors, clearFieldErrors, modal, SignaturePad, errorText, fmtDate } from './core.js';
+import { boot, api, t, esc, money, today, onLang, applyI18n, showFieldErrors, clearFieldErrors, modal, errorText, fmtDate } from './core.js';
 import { paperHTML, REASONS, METHODS } from './refund-view.js';
-import { OCR_FIELDS } from './invoice-parser.js';
+import { OCR_FIELDS as PARSED_FIELDS } from './invoice-parser.js';
 import { readInvoice } from './ocr.js';
 
+// The form no longer asks for the customer's name.
+const OCR_FIELDS = PARSED_FIELDS.filter(f => f !== 'customer_name');
 const user = await boot({ active: 'new' });
 const form = document.getElementById('wizard');
 const $ = s => document.querySelector(s);
@@ -14,14 +16,14 @@ const st = {
   ocr: null,                 // { found, missing, text, method, preview, values }
   keep: null,                // source info preserved when editing a returned request
   invoiceFile: null, supporting: [],
-  editId: null, existing: null, pendingSig: null,
+  editId: null, existing: null,
 };
 const STEP_FIELDS = [
   [],
-  ['request_date', 'customer_name', 'phone', 'invoice_no', 'purchase_date', 'amount_paid'],
+  ['request_date', 'phone', 'invoice_no', 'purchase_date', 'amount_paid'],
   ['refund_amount', 'refund_method', 'refund_method_other'],
   ['reasons', 'reason_details', 'goods_return', 'goods_return_date'],
-  ['customer_ack', 'rep_name', 'rep_signature', 'rep_signature_date'],
+  [],
 ];
 
 const parseMoney = v => {
@@ -44,16 +46,12 @@ function fillMethodSelect() {
 }
 fillMethodSelect();
 
-const pad = new SignaturePad($('#sig'));
-$('#sigClear').onclick = () => pad.clear();
-
 // ---------- collect & validate ----------
 function collect() {
   const paid = parseMoney(el('amount_paid').value);
   const keep = st.keep || { source: st.ocr ? 'ocr' : 'manual', ocr_fields: st.ocr?.found || [], ocr_text: st.ocr?.text || '' };
   return {
     request_date: el('request_date').value,
-    customer_name: el('customer_name').value.trim(),
     phone: el('phone').value.trim(),
     invoice_no: el('invoice_no').value.trim(),
     purchase_date: el('purchase_date').value,
@@ -66,10 +64,7 @@ function collect() {
     reason_details: el('reason_details').value.trim(),
     goods_return: form.querySelector('input[name="goods_return"]:checked')?.value || '',
     goods_return_date: el('goods_return_date').value,
-    customer_ack: el('customer_ack').value.trim(),
-    rep_name: el('rep_name').value.trim(),
-    rep_signature: pad.toDataURL() || st.pendingSig || '',
-    rep_signature_date: el('rep_signature_date').value,
+    rep_name: user.name,
     ...keep,
   };
 }
@@ -78,7 +73,6 @@ function validate(d, fields) {
   const e = [];
   const need = (f, ok, code = 'required') => { if (fields.includes(f) && !ok) e.push({ field: f, code }); };
   need('request_date', isDate(d.request_date), 'date');
-  need('customer_name', !!d.customer_name);
   need('phone', d.phone.replace(/\D/g, '').length >= 7, 'phone');
   need('invoice_no', !!d.invoice_no);
   need('purchase_date', isDate(d.purchase_date), 'date');
@@ -93,10 +87,6 @@ function validate(d, fields) {
   if (d.reasons.includes('details')) need('reason_details', !!d.reason_details);
   need('goods_return', !!d.goods_return);
   if (d.goods_return === 'planned') need('goods_return_date', isDate(d.goods_return_date), 'date');
-  need('customer_ack', !!d.customer_ack);
-  need('rep_name', !!d.rep_name);
-  need('rep_signature', !!d.rep_signature);
-  need('rep_signature_date', isDate(d.rep_signature_date), 'date');
   return e;
 }
 
@@ -118,7 +108,7 @@ function show(step) {
   if (step === 0) { $('#chooser').classList.remove('hidden'); $('#reading').classList.add('hidden'); $('#invoiceInput').value = ''; }
   if (step === 1) renderOcrHints();
   if (step === 2) renderAmount();
-  if (step === 4) enterAuthStep();
+  if (step === 4) enterReviewStep();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 $('#stepper').onclick = e => {
@@ -174,7 +164,7 @@ async function handleInvoice(file) {
       if (pct != null) $('#readingBar').style.width = Math.round(pct) + '%';
     });
     if (res.preview) $('#readingPreview').src = res.preview;
-    st.ocr = { ...res.parsed, text: res.text, method: res.method, preview: res.preview };
+    st.ocr = { ...res.parsed, found: res.parsed.found.filter(f => OCR_FIELDS.includes(f)), missing: res.parsed.missing.filter(f => OCR_FIELDS.includes(f)), text: res.text, method: res.method, preview: res.preview };
     applyOcr(res.parsed.fields);
     await new Promise(r => setTimeout(r, 350));
     if (st.ocr.missing.length) await askMissing(st.ocr.missing);
@@ -269,15 +259,8 @@ function syncChecks() {
 form.addEventListener('change', e => { if (e.target.matches('input[type=checkbox],input[type=radio]')) syncChecks(); });
 el('reason_details').addEventListener('input', e => { const cb = $('#detailsCheck input'); if (e.target.value.trim() && !cb.checked) { cb.checked = true; syncChecks(); } });
 
-// ---------- step 4: authorization ----------
-function enterAuthStep() {
-  if (!el('rep_name').value) el('rep_name').value = user.name;
-  if (!el('rep_signature_date').value) el('rep_signature_date').value = today();
-  el('customer_ack').placeholder = el('customer_name').value;
-  if (st.pendingSig && pad.empty) requestAnimationFrame(() => { pad.load(st.pendingSig); });
-  renderAttachments(); renderReview();
-}
-pad.onChange = () => { st.pendingSig = null; renderReview(); };
+// ---------- step 4: review ----------
+function enterReviewStep() { renderAttachments(); renderReview(); }
 form.addEventListener('input', () => { if (st.step === 4) renderReview(); });
 
 function renderReview() {
@@ -352,14 +335,13 @@ if (editId) {
   st.editId = s.id; st.existing = s;
   const d = s.data;
   st.keep = { source: d.source, ocr_fields: d.ocr_fields || [], ocr_text: d.ocr_text || '' };
-  for (const k of ['request_date', 'customer_name', 'phone', 'invoice_no', 'purchase_date', 'refund_method_other', 'reason_details', 'goods_return_date', 'customer_ack', 'rep_name', 'rep_signature_date']) el(k).value = d[k] || '';
+  for (const k of ['request_date', 'phone', 'invoice_no', 'purchase_date', 'refund_method_other', 'reason_details', 'goods_return_date']) el(k).value = d[k] || '';
   el('amount_paid').value = d.amount_paid != null ? d.amount_paid.toFixed(2) : '';
   st.refundType = d.refund_type || 'full';
   if (st.refundType === 'partial') $('#refundAmt').value = d.refund_amount?.toFixed(2) || '';
   $('#method').value = d.refund_method || '';
   form.querySelectorAll('input[name="reasons"]').forEach(i => { i.checked = (d.reasons || []).includes(i.value); });
   form.querySelectorAll('input[name="goods_return"]').forEach(i => { i.checked = i.value === d.goods_return; });
-  st.pendingSig = d.rep_signature || null;
   syncChecks();
   $('#title').dataset.i18n = 'edit_title'; $('#title').textContent = t('edit_title');
   $('#resubmitBox').classList.remove('hidden');

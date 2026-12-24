@@ -43,7 +43,7 @@ export function paperHTML(sub, { stamps = true } = {}) {
 
     <div class="bar">${esc(t('sec_a'))}</div>
     ${line('f_request_date', val(d.request_date && fmtDate(d.request_date)))}
-    ${line('f_customer_name', val(d.customer_name))}
+    ${d.customer_name ? line('f_customer_name', val(d.customer_name)) : ''}
     ${line('f_phone', val(d.phone))}
     ${line('f_invoice_no', val(d.invoice_no))}
     ${line('f_purchase_date', val(d.purchase_date && fmtDate(d.purchase_date)))}
@@ -62,10 +62,10 @@ export function paperHTML(sub, { stamps = true } = {}) {
     ${box(d.goods_return === 'not_needed', t('g_not_needed'))}
 
     <div class="bar">${esc(t('sec_d'))}</div>
-    ${line('f_customer_ack', val(d.customer_ack))}
+    ${d.customer_ack ? line('f_customer_ack', val(d.customer_ack)) : ''}
     ${line('f_rep_name', val(d.rep_name))}
-    <div class="sig-line"><b>${esc(t('f_signature'))}:</b><span class="sig">${d.rep_signature ? `<img src="${d.rep_signature}" alt="signature">` : ''}</span>
-      <span class="spacer" style="flex:1"></span><span>${esc(t('f_date'))}: <span class="v" style="border-bottom:1px solid #222;padding:0 8px;font-family:Helvetica,Arial,sans-serif;color:#0b2a6b">${val(d.rep_signature_date && fmtDate(d.rep_signature_date))}</span></span></div>
+    ${d.rep_signature ? `<div class="sig-line"><b>${esc(t('f_signature'))}:</b><span class="sig"><img src="${d.rep_signature}" alt="signature"></span>
+      <span class="spacer" style="flex:1"></span><span>${esc(t('f_date'))}: <span class="v" style="border-bottom:1px solid #222;padding:0 8px;font-family:Helvetica,Arial,sans-serif;color:#0b2a6b">${val(d.rep_signature_date && fmtDate(d.rep_signature_date))}</span></span></div>` : ''}
 
     <div class="note"><b>${esc(t('note_title'))}</b><ul><li>${esc(t('note_1'))}</li><li>${esc(t('note_2'))}</li></ul></div>
     ${stampsHtml}

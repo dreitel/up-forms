@@ -16,7 +16,7 @@
   <div class="card">
     <h2 data-i18n="my_requests"></h2>
     <div class="table-wrap"><table class="list">
-      <thead><tr><th data-i18n="col_ref"></th><th data-i18n="col_date"></th><th data-i18n="col_customer"></th><th data-i18n="col_invoice"></th>
+      <thead><tr><th data-i18n="col_ref"></th><th data-i18n="col_date"></th><th data-i18n="col_invoice"></th>
         <th class="num" data-i18n="col_paid"></th><th class="num" data-i18n="col_refund"></th><th data-i18n="col_status"></th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
@@ -31,7 +31,7 @@
   function render() {
     const stats = [['pending_approval', 'stat_pending'], ['needs_info', 'stat_needs_info'], ['approved', 'stat_approved'], ['processed', 'stat_processed']];
     document.getElementById('stats').innerHTML = stats.map(([k, l]) => `<div class="stat"><span class="muted small">${esc(t(l))}</span><b>${mine[k] || 0}</b></div>`).join('');
-    document.getElementById('rows').innerHTML = listRowsHTML(submissions, ['ref', 'date', 'customer', 'invoice', 'paid', 'refund', 'status']);
+    document.getElementById('rows').innerHTML = listRowsHTML(submissions, ['ref', 'date', 'invoice', 'paid', 'refund', 'status']);
     document.getElementById('empty').classList.toggle('hidden', submissions.length > 0);
   }
   render(); onLang(render);

@@ -14,7 +14,7 @@
     <div class="card">
       <div class="tabs" id="tabs"></div>
       <div class="table-wrap"><table class="list">
-        <thead><tr><th data-i18n="col_ref"></th><th data-i18n="col_customer"></th><th data-i18n="col_invoice"></th><th class="num" data-i18n="col_approved"></th><th data-i18n="col_date"></th></tr></thead>
+        <thead><tr><th data-i18n="col_ref"></th><th data-i18n="col_invoice"></th><th class="num" data-i18n="col_approved"></th><th data-i18n="col_date"></th></tr></thead>
         <tbody id="rows"></tbody></table></div>
       <div id="empty" class="empty hidden" data-i18n="no_requests"></div>
     </div>
@@ -38,7 +38,7 @@
     document.getElementById('tabs').innerHTML = TABS.map(([s, l]) =>
       `<button type="button" data-tab="${s}" class="${s === tab ? 'active' : ''}">${esc(t(l))}<span class="count">${all.filter(x => x.status === s).length}</span></button>`).join('');
     const list = all.filter(x => x.status === tab);
-    document.getElementById('rows').innerHTML = listRowsHTML(list, ['ref', 'customer', 'invoice', 'approved', 'date']);
+    document.getElementById('rows').innerHTML = listRowsHTML(list, ['ref', 'invoice', 'approved', 'date']);
     document.getElementById('empty').classList.toggle('hidden', list.length > 0);
     document.querySelectorAll('#rows tr').forEach(tr => tr.classList.toggle('selected', selected && tr.dataset.id == selected.id));
   }
@@ -53,7 +53,7 @@
     const d = s.data, a = s.approval || {};
     const reasons = (d.reasons || []).filter(r => r !== 'details').map(r => t('r_' + r)).concat(d.reasons?.includes('details') ? [d.reason_details] : []).join('; ');
     return [
-      ['col_ref', s.ref], ['f_customer_name', d.customer_name], ['f_phone', d.phone], ['f_invoice_no', d.invoice_no],
+      ['col_ref', s.ref], ...(d.customer_name ? [['f_customer_name', d.customer_name]] : []), ['f_phone', d.phone], ['f_invoice_no', d.invoice_no],
       ['f_purchase_date', usDate(d.purchase_date)], ['f_amount_paid', d.amount_paid?.toFixed(2)], ['approved_amount', a.approved_amount?.toFixed(2)],
       ['f_refund_method', methodLabel(d)], ['sec_b', reasons], ['approver_name', `${a.approver_name || ''} · ${fmtDate(a.at)}`],
     ];
@@ -118,9 +118,9 @@
 
   document.getElementById('csvBtn').onclick = () => {
     const list = all.filter(x => x.status === tab);
-    const head = ['Ref', 'Status', 'Customer', 'Invoice', 'Amount paid', 'Requested', 'Approved', 'Approved by', 'Approved at', '1C doc', 'Payment ref', 'Refund date', 'Amount refunded', 'Method used', 'Submitted by'];
+    const head = ['Ref', 'Status', 'Invoice', 'Amount paid', 'Requested', 'Approved', 'Approved by', 'Approved at', '1C doc', 'Payment ref', 'Refund date', 'Amount refunded', 'Method used', 'Submitted by'];
     const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const lines = list.map(s => [s.ref, s.status, s.summary.customer_name, s.summary.invoice_no, s.summary.amount_paid, s.summary.refund_amount,
+    const lines = list.map(s => [s.ref, s.status, s.summary.invoice_no, s.summary.amount_paid, s.summary.refund_amount,
       s.approval?.approved_amount, s.approval?.approver_name, s.approval?.at, s.accounting?.doc_no_1c, s.accounting?.payment_ref,
       s.accounting?.refund_date, s.accounting?.amount_refunded, s.accounting?.method_used, s.created_by?.name].map(q).join(','));
     const blob = new Blob(['\ufeff' + [head.map(q).join(','), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });

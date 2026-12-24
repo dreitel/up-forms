@@ -51,7 +51,7 @@ export const DICT = {
 
     // new refund wizard
     new_title: 'New refund request', edit_title: 'Update refund request',
-    step_source: 'Invoice', step_details: 'Refund details', step_amount: 'Refund amount', step_reason: 'Reason & return', step_auth: 'Sign & submit',
+    step_source: 'Invoice', step_details: 'Refund details', step_amount: 'Refund amount', step_reason: 'Reason & return', step_review: 'Review',
     src_title: 'How do you want to start?',
     src_upload: 'Upload an invoice', src_upload_desc: 'Photo, scan or PDF. It is read right here on your device and fills in the form for you.',
     src_upload_btn: 'Choose file', src_drop: 'or drag it here',
@@ -160,7 +160,7 @@ export const DICT = {
     m_ach: 'Банковский перевод (ACH / wire)', m_cash: 'Наличные', m_store_credit: 'Зачёт в счёт будущих покупок', m_other: 'Другое', choose: 'Выберите…',
 
     new_title: 'Новый запрос на возврат', edit_title: 'Исправить запрос на возврат',
-    step_source: 'Счёт', step_details: 'Сведения', step_amount: 'Сумма возврата', step_reason: 'Причина и товар', step_auth: 'Подпись и отправка',
+    step_source: 'Счёт', step_details: 'Сведения', step_amount: 'Сумма возврата', step_reason: 'Причина и товар', step_review: 'Проверка',
     src_title: 'Как вы хотите начать?',
     src_upload: 'Загрузить счёт', src_upload_desc: 'Фото, скан или PDF. Текст распознаётся прямо на вашем устройстве, и форма заполнится сама.',
     src_upload_btn: 'Выбрать файл', src_drop: 'или перетащите его сюда',

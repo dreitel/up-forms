@@ -69,7 +69,7 @@ await step('invoice photo is read by OCR and the missing phone is asked for', as
   await p.fill('.modal [data-m="phone"]', '(718) 555-3301');
   await p.click('.modal .btn-primary');
   await p.waitForSelector('section[data-step="1"]:not(.hidden)');
-  assert.equal(await val('customer_name'), 'Olga Petrenko');
+  assert.equal(await p.locator('[name=customer_name], [name=customer_ack], #sig').count(), 0);
   assert.equal(await val('invoice_no'), 'MCD1549');
   assert.equal(await val('purchase_date'), '2026-11-14');
   assert.equal(await val('amount_paid'), '2218.88');
@@ -90,14 +90,12 @@ await step('partial refund: amount above paid is refused, 25% restocking quick-f
   await p.click('#nextBtn');
 });
 
-await step('reason, return status, signature and submit', async () => {
+await step('reason, return status and submit, with no customer name or sign-off', async () => {
   await p.check('input[name=reasons][value=product_defect]');
   await p.fill('[name=reason_details]', 'Door slab arrived with a cracked panel.');
   await p.check('input[name=goods_return][value=planned]');
   await p.fill('[name=goods_return_date]', '2026-12-22');
   await p.click('#nextBtn');
-  await p.fill('[name=customer_ack]', 'Olga Petrenko');
-  await sign('#sig');
   await p.setInputFiles('#supportInput', invoicePdf);
   await shot('review');
   await p.click('#submitBtn');

@@ -52,7 +52,6 @@ export function validate(d) {
   const errs = [];
   const need = (field, ok, code = 'required') => { if (!ok) errs.push({ field, code }); };
   need('request_date', isDate(d.request_date), 'date');
-  need('customer_name', !!d.customer_name);
   need('phone', d.phone.replace(/\D/g, '').length >= 7, 'phone');
   need('invoice_no', !!d.invoice_no);
   need('purchase_date', isDate(d.purchase_date), 'date');
@@ -67,10 +66,6 @@ export function validate(d) {
   if (d.reasons.includes('details')) need('reason_details', !!d.reason_details);
   need('goods_return', !!d.goods_return);
   if (d.goods_return === 'planned') need('goods_return_date', isDate(d.goods_return_date), 'date');
-  need('customer_ack', !!d.customer_ack);
-  need('rep_name', !!d.rep_name);
-  need('rep_signature', !!d.rep_signature);
-  need('rep_signature_date', isDate(d.rep_signature_date), 'date');
   return errs;
 }
 

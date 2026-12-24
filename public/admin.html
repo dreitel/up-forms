@@ -13,7 +13,7 @@
     <div class="card">
       <div class="tabs" id="tabs"></div>
       <div class="table-wrap"><table class="list">
-        <thead><tr><th data-i18n="col_ref"></th><th data-i18n="col_customer"></th><th class="num" data-i18n="col_paid"></th><th class="num" data-i18n="col_refund"></th><th data-i18n="col_status"></th></tr></thead>
+        <thead><tr><th data-i18n="col_ref"></th><th data-i18n="col_invoice"></th><th class="num" data-i18n="col_paid"></th><th class="num" data-i18n="col_refund"></th><th data-i18n="col_status"></th></tr></thead>
         <tbody id="rows"></tbody></table></div>
       <div id="empty" class="empty hidden" data-i18n="no_requests"></div>
     </div>
@@ -38,7 +38,7 @@
       return `<button type="button" data-tab="${s}" class="${s === tab ? 'active' : ''}">${esc(t(l))}<span class="count">${n}</span></button>`;
     }).join('');
     const list = tab ? all.filter(x => x.status === tab) : all;
-    document.getElementById('rows').innerHTML = listRowsHTML(list, ['ref', 'customer', 'paid', 'refund', 'status']);
+    document.getElementById('rows').innerHTML = listRowsHTML(list, ['ref', 'invoice', 'paid', 'refund', 'status']);
     document.getElementById('empty').classList.toggle('hidden', list.length > 0);
     document.querySelectorAll('#rows tr').forEach(tr => tr.classList.toggle('selected', selected && tr.dataset.id == selected.id));
   }

@@ -56,9 +56,9 @@ test('rejects wrong password and anonymous requests', async () => {
 
 test('server-side validation catches missing fields and refund above amount paid', async () => {
   const s = await staff();
-  const r1 = await s.submit(validData({ phone: '', rep_signature: '' }));
+  const r1 = await s.submit(validData({ phone: '', customer_name: '', customer_ack: '', rep_name: '', rep_signature: '', rep_signature_date: '' }));
   assert.equal(r1.status, 400);
-  assert.deepEqual(r1.data.errors.map(e => e.field).sort(), ['phone', 'rep_signature']);
+  assert.deepEqual(r1.data.errors.map(e => e.field).sort(), ['phone']);
   const r2 = await s.submit(validData({ refund_amount: 5000 }));
   assert.deepEqual(r2.data.errors, [{ field: 'refund_amount', code: 'exceeds_paid' }]);
   const r3 = await s.submit(validData({ goods_return: 'planned', goods_return_date: '' }));

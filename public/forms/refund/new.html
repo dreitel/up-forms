@@ -10,7 +10,7 @@
   <div class="page-head"><div><h1 id="title" data-i18n="new_title"></h1><div class="muted small" data-i18n="form_title"></div></div></div>
 
   <ol class="stepper" id="stepper">
-    <li data-i18n="step_source"></li><li data-i18n="step_details"></li><li data-i18n="step_amount"></li><li data-i18n="step_reason"></li><li data-i18n="step_auth"></li>
+    <li data-i18n="step_source"></li><li data-i18n="step_details"></li><li data-i18n="step_amount"></li><li data-i18n="step_reason"></li><li data-i18n="step_review"></li>
   </ol>
 
   <div id="returnedBanner" class="alert alert-info hidden" style="margin-bottom:14px"></div>
@@ -59,7 +59,6 @@
         <div class="grid-2">
           <div class="field" data-field="request_date"><label><span data-i18n="f_request_date"></span></label><input class="input" type="date" name="request_date"></div>
           <div class="field" data-field="invoice_no"><label><span data-i18n="f_invoice_no"></span><span class="tag-slot"></span></label><input class="input" name="invoice_no"></div>
-          <div class="field" data-field="customer_name"><label><span data-i18n="f_customer_name"></span><span class="tag-slot"></span></label><input class="input" name="customer_name"></div>
           <div class="field" data-field="phone"><label><span data-i18n="f_phone"></span><span class="tag-slot"></span></label><input class="input" type="tel" name="phone" inputmode="tel"></div>
           <div class="field" data-field="purchase_date"><label><span data-i18n="f_purchase_date"></span><span class="tag-slot"></span></label><input class="input" type="date" name="purchase_date"></div>
           <div class="field" data-field="amount_paid"><label><span data-i18n="f_amount_paid"></span><span class="tag-slot"></span></label><div class="input-money"><input class="input" name="amount_paid" inputmode="decimal"></div></div>
@@ -121,19 +120,8 @@
       </div>
     </section>
 
-    <!-- STEP 4: authorization (D) + review -->
+    <!-- STEP 4: review -->
     <section class="step hidden" data-step="4">
-      <div class="card">
-        <div class="section-bar" data-i18n="sec_d"></div>
-        <div class="grid-2">
-          <div class="field" data-field="customer_ack"><label data-i18n="f_customer_ack"></label><input class="input" name="customer_ack"><span class="small muted" data-i18n="f_customer_ack_hint"></span></div>
-          <div class="field" data-field="rep_name"><label data-i18n="f_rep_name"></label><input class="input" name="rep_name"><span class="small muted" data-i18n="auth_rep_hint"></span></div>
-          <div class="field" data-field="rep_signature"><span class="label"><span data-i18n="f_signature"></span>
-              <button type="button" class="btn btn-ghost btn-sm" id="sigClear" data-i18n="sig_clear"></button></span>
-            <div class="sig-wrap"><canvas id="sig"></canvas><span class="sig-line"></span><span class="sig-hint" data-i18n="sig_hint"></span></div></div>
-          <div class="field" data-field="rep_signature_date"><label data-i18n="f_date"></label><input class="input" type="date" name="rep_signature_date"></div>
-        </div>
-      </div>
       <div class="card">
         <h3 data-i18n="supporting"></h3>
         <p class="small muted" data-i18n="supporting_desc"></p>
